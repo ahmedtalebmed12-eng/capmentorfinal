@@ -1,38 +1,53 @@
 import { Link } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
-import { home } from '@/routes';
+import AppLogo from '@/components/app-logo';
 import type { AuthLayoutProps } from '@/types';
-
 export default function AuthSimpleLayout({
     children,
     title,
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link
-                            href={home()}
-                            className="flex flex-col items-center gap-2 font-medium"
-                        >
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                            </div>
-                            <span className="sr-only">{title}</span>
-                        </Link>
-
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-center text-sm text-muted-foreground">
-                                {description}
-                            </p>
-                        </div>
-                    </div>
+        <main className="cap-auth">
+            <aside>
+                <Link href="/">
+                    <AppLogo />
+                </Link>
+                <div>
+                    <small>L’académie des professeurs</small>
+                    <h2>
+                        Votre prochain
+                        <br />
+                        déclic commence
+                        <br />
+                        ici.
+                    </h2>
+                    <p>
+                        Les bons mots, les bons réflexes et les bonnes
+                        ressources pour faire grandir la confiance de vos
+                        élèves.
+                    </p>
+                    <ul>
+                        <li>Des formations courtes et concrètes</li>
+                        <li>Des mises en situation pédagogiques</li>
+                        <li>Des supports adaptés à votre cours</li>
+                    </ul>
+                </div>
+                <blockquote>
+                    Un enseignant qui prend confiance, c’est un élève qui ose à
+                    nouveau.
+                </blockquote>
+            </aside>
+            <section>
+                <Link href="/" className="cap-back">
+                    ← Retour à l’accueil
+                </Link>
+                <div className="cap-auth-form">
+                    <small>Votre espace enseignant</small>
+                    <h1>{title}</h1>
+                    <p>{description}</p>
                     {children}
                 </div>
-            </div>
-        </div>
+            </section>
+        </main>
     );
 }

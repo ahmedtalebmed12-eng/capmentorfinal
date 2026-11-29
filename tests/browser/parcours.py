@@ -59,7 +59,7 @@ with sync_playwright() as p:
     expect(second.get_by_role('link', name='Consulter mon bilan')).to_be_visible()
     from urllib.parse import urljoin
     second.goto(urljoin(second.url, '/formation'))
-    expect(second.get_by_role('heading',name='Ma formation')).to_be_visible()
+    expect(second.get_by_role('heading',name='La confiance, ça s’apprend.')).to_be_visible()
     second.goto(urljoin(second.url, '/atelier'))
     second.get_by_label('Nom de la fiche').fill('Révision des fractions')
     second.get_by_label('Modèle').select_option('revision')

@@ -126,6 +126,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Connexion à votre espace',
+    title: 'Ravi de vous retrouver.',
     description: 'Retrouvez votre parcours pédagogique.',
 };

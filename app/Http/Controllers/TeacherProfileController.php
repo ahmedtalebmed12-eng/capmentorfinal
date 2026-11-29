@@ -19,6 +19,8 @@ class TeacherProfileController extends Controller
 
         return Inertia::render('dashboard', [
             'profile' => $profile,
+            'lessonCount' => DB::table('lessons')->where('published', true)->count(),
+            'projectCount' => DB::table('latex_projects')->where('user_id', $request->user()->id)->count(),
             'teacher' => $request->user()->name,
             'diagnostic' => [
                 'total' => count(config('diagnostic.situations')),

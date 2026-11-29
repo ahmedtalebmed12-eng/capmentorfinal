@@ -26,10 +26,14 @@ type Profile = {
 export default function Dashboard({
     profile,
     teacher,
+    lessonCount,
+    projectCount,
     diagnostic,
 }: {
     profile: Profile | null;
     teacher: string;
+    lessonCount: number;
+    projectCount: number;
     diagnostic: { answered: number; total: number };
 }) {
     const [data, setData] = useState({
@@ -120,56 +124,121 @@ export default function Dashboard({
         saved.objective &&
         objectives[saved.objective as keyof typeof objectives];
     return (
-        <main className="mx-auto w-full max-w-5xl space-y-8 p-5 md:p-12">
-            <Head title="Mon parcours" />
+        <main className="cap-dashboard">
+            <Head title="Vue d’ensemble" />
             <header>
-                <p className="text-sm text-muted-foreground">
-                    Espace professeur / Vue d’ensemble
-                </p>
-                <h1 className="mt-5 font-serif text-4xl">Bonjour {teacher}.</h1>
-            </header>
-            <section className="rounded-xl bg-[#fcede5] p-7 text-[#232323]">
-                <p className="mb-2 text-sm font-semibold text-[#963307]">
-                    Votre prochaine activité
-                </p>
-                <h2 className="font-serif text-3xl">
-                    {recommendation
-                        ? recommendation[0]
-                        : 'Préparer votre parcours'}
-                </h2>
-                <p className="mt-3 max-w-prose">
-                    {recommendation
-                        ? recommendation[1]
-                        : 'Indiquez votre expérience et choisissez le geste que vous souhaitez travailler.'}
-                </p>
-                {recommendation && (
-                    <p className="mt-4 text-sm">
-                        Activité proposée en fonction de votre objectif déclaré.
-                    </p>
-                )}
-            </section>
-            <section className="space-y-2">
-                <h2 className="font-serif text-2xl">
-                    Mon diagnostic pédagogique
-                </h2>
+                <h1>Chaque élève mérite de prendre confiance.</h1>
                 <p>
-                    {diagnostic.answered} sur {diagnostic.total} situations
-                    traitées
+                    Bonjour {teacher}. Un petit pas aujourd’hui, un meilleur
+                    enseignant demain.
                 </p>
-                <a
-                    className="inline-flex rounded-md border px-4 py-3 font-medium"
-                    href="/diagnostic"
-                >
-                    {diagnostic.answered === diagnostic.total
-                        ? 'Consulter mon bilan'
-                        : diagnostic.answered
-                          ? 'Reprendre mon diagnostic'
-                          : 'Commencer mon diagnostic'}{' '}
-                    →
-                </a>
+            </header>
+            <section className="cap-next">
+                <div>
+                    <small>Votre prochaine victoire</small>
+                    <h2>
+                        {recommendation
+                            ? recommendation[0]
+                            : 'Préparer votre parcours'}
+                    </h2>
+                    <p>
+                        {recommendation
+                            ? recommendation[1]
+                            : 'Choisissez le geste pédagogique que vous souhaitez travailler lors de votre prochain cours.'}
+                    </p>
+                    <a href="#profil" className="cap-cta">
+                        Ajuster mon objectif →
+                    </a>
+                </div>
+                <aside>
+                    <span>Votre diagnostic initial</span>
+                    <strong>
+                        {Math.round(
+                            (diagnostic.answered * 100) / diagnostic.total,
+                        )}
+                        <sup> %</sup>
+                    </strong>
+                    <p>
+                        {diagnostic.answered} sur {diagnostic.total} situations
+                        traitées
+                    </p>
+                    <progress
+                        value={diagnostic.answered}
+                        max={diagnostic.total}
+                    />
+                </aside>
             </section>
+            <div className="cap-metrics">
+                {[
+                    [
+                        'Situations traitées',
+                        diagnostic.answered,
+                        'Diagnostic pédagogique',
+                    ],
+                    [
+                        'Leçons disponibles',
+                        lessonCount,
+                        'Catalogue de formation',
+                    ],
+                    ['Fiches créées', projectCount, 'Atelier pédagogique'],
+                ].map(([label, n, detail]) => (
+                    <article key={label}>
+                        <span>{label}</span>
+                        <strong>{n}</strong>
+                        <small>{detail}</small>
+                    </article>
+                ))}
+            </div>
+            <div className="cap-day">
+                <section>
+                    <h2>Votre plan du jour</h2>
+                    {[
+                        [
+                            diagnostic.answered === diagnostic.total
+                                ? 'Consulter mon bilan'
+                                : diagnostic.answered
+                                  ? 'Reprendre mon diagnostic'
+                                  : 'Commencer mon diagnostic',
+                            'Mises en situation',
+                            '/diagnostic',
+                        ],
+                        [
+                            'Explorer ma formation',
+                            'Gestes professionnels',
+                            '/formation',
+                        ],
+                        [
+                            'Préparer le prochain cours',
+                            'Atelier pédagogique',
+                            '/atelier',
+                        ],
+                    ].map(([name, detail, href], i) => (
+                        <a key={href} href={href}>
+                            <b>0{i + 1}</b>
+                            <span>
+                                <strong>{name}</strong>
+                                <small>{detail}</small>
+                            </span>
+                            →
+                        </a>
+                    ))}
+                </section>
+                <aside>
+                    <small>Le réflexe relationnel</small>
+                    <h2>
+                        Écouter avant
+                        <br />
+                        de proposer.
+                    </h2>
+                    <p>
+                        « Qu’est-ce qui vous préoccupe le plus dans sa scolarité
+                        aujourd’hui ? »
+                    </p>
+                </aside>
+            </div>
             <form
-                className="grid max-w-xl gap-5"
+                id="profil"
+                className="cap-profile grid gap-5"
                 onSubmit={(e) => {
                     e.preventDefault();
                     void save();
@@ -249,5 +318,5 @@ export default function Dashboard({
     );
 }
 Dashboard.layout = {
-    breadcrumbs: [{ title: 'Mon parcours', href: '/dashboard' }],
+    breadcrumbs: [{ title: 'Vue d’ensemble', href: '/dashboard' }],
 };

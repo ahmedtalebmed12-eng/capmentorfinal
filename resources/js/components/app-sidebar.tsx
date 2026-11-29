@@ -1,5 +1,10 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, LayoutGrid } from 'lucide-react';
+import {
+    BookOpen,
+    LayoutGrid,
+    NotebookPen,
+    MessagesSquare,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -16,18 +21,19 @@ import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
-    { title: 'Atelier pédagogique', href: '/atelier', icon: BookOpen },
-    { title: 'Formation', href: '/formation', icon: BookOpen },
+    { title: 'Vue d’ensemble', href: dashboard(), icon: LayoutGrid },
+    { title: 'Ma formation', href: '/formation', icon: BookOpen },
     {
-        title: 'Mon parcours',
-        href: dashboard(),
-        icon: LayoutGrid,
+        title: 'Diagnostic pédagogique',
+        href: '/diagnostic',
+        icon: MessagesSquare,
     },
+    { title: 'Atelier pédagogique', href: '/atelier', icon: NotebookPen },
 ];
 
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar collapsible="icon" variant="sidebar">
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

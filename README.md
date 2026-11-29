@@ -5,6 +5,8 @@ Espace enseignant Laravel, Inertia et React. Le lot initial couvre l’inscripti
 
 ![Accueil de Cap Mission](docs/apercu/accueil-cap-mentor.png)
 
+[Voir le tableau de bord sur ordinateur](docs/apercu/tableau-cap-mentor.png) · [Voir la connexion](docs/apercu/connexion-cap-mentor.png) · [Voir la formation](docs/apercu/formation-cap-mentor.png)
+
 [Voir le parcours enseignant sur mobile](docs/apercu/parcours-cap-mentor.png)
 
 Pour explorer la branche dans GitHub Codespaces, choisir **Code → Codespaces → Create codespace on feat/parcours-enseignant**. Après installation, ouvrir le port privé 8000 dans l’onglet Ports. Cette option nécessite un accès Codespaces sur le compte GitHub.
