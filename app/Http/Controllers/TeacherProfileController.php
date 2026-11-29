@@ -17,7 +17,15 @@ class TeacherProfileController extends Controller
         $profile = DB::table('teacher_profiles')->where('user_id', $request->user()->id)
             ->first(['experience', 'years', 'objective', 'revision']);
 
-        return Inertia::render('dashboard', ['profile' => $profile, 'teacher' => $request->user()->name]);
+        return Inertia::render('dashboard', [
+            'profile' => $profile,
+            'teacher' => $request->user()->name,
+            'diagnostic' => [
+                'total' => count(config('diagnostic.situations')),
+                'answered' => DB::table('diagnostic_answers')->where('user_id', $request->user()->id)
+                    ->where('version', config('diagnostic.version'))->count(),
+            ],
+        ]);
     }
 
     public function draft(Request $request): JsonResponse

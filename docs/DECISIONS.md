@@ -6,3 +6,5 @@
 - SQLite permet une installation locale autonome et des tests rapides. PostgreSQL est la cible pour la suite documentaire. Les capsules restent en attente de livraison.
 
 - Chaque sauvegarde automatique porte la révision du profil affiché. Le serveur vérifie cette révision dans la requête SQL et retourne HTTP 409 en cas de conflit. Le professeur conserve la saisie à l’écran et peut recharger la version persistée.
+
+- Le diagnostic v1 présente trois situations fictives originales. Chaque réponse déclenche un conseil éditorial déterministe. Le bilan conserve le choix initial de l’enseignant pour lui permettre de relire son raisonnement. Une nouvelle édition doit recevoir un nouveau numéro de version. La validation du contenu revient au responsable pédagogique.

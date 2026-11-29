@@ -42,3 +42,18 @@ with sync_playwright() as p:
     second.get_by_role('button',name='Recharger le profil').click()
     expect(second.get_by_label('Objectif prioritaire')).to_have_value('feedback')
     print('Interruption réseau, nouvelle tentative et conflit entre onglets validés.')
+    second.get_by_role('link', name='Commencer mon diagnostic').click()
+    second.get_by_role('radio').last.check()
+    second.get_by_role('button', name='Valider ma réponse').click()
+    expect(second.get_by_text('1 sur 3 situations traitées')).to_be_visible()
+    second.reload()
+    expect(second.get_by_text('1 sur 3 situations traitées')).to_be_visible()
+    for count in [2, 3]:
+        second.get_by_role('radio').first.check()
+        second.get_by_role('button', name='Valider ma réponse').click()
+        expect(second.get_by_text(f'{count} sur 3 situations traitées')).to_be_visible()
+    expect(second.get_by_role('heading', name='Mon bilan initial')).to_be_visible()
+    assert second.locator('article').count() == 3
+    print('Diagnostic mobile : reprise, trois réponses et bilan confirmés.')
+    second.get_by_role('link', name='Retour à mon parcours').click()
+    expect(second.get_by_role('link', name='Consulter mon bilan')).to_be_visible()

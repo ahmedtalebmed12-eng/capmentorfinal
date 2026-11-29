@@ -9,6 +9,10 @@ Espace enseignant Laravel, Inertia et React. Le lot initial couvre l’inscripti
 
 Pour explorer la branche dans GitHub Codespaces, choisir **Code → Codespaces → Create codespace on feat/parcours-enseignant**. Après installation, ouvrir le port privé 8000 dans l’onglet Ports. Cette option nécessite un accès Codespaces sur le compte GitHub.
 
+Depuis le tableau de bord, choisir **Commencer mon diagnostic**. Chaque réponse validée permet de reprendre plus tard et donne accès à un conseil associé au choix. Après la troisième situation, **Consulter mon bilan** ouvre les trois retours.
+
+[Voir le diagnostic sur mobile](docs/apercu/diagnostic-cap-mentor.png)
+
 ## Installation locale
 PHP 8.5 avec PDO SQLite, mbstring, DOM, XML, curl et zip, Composer 2 et Node 24 sont requis. Depuis la racine extraite :
 

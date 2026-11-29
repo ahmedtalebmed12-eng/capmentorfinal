@@ -26,9 +26,11 @@ type Profile = {
 export default function Dashboard({
     profile,
     teacher,
+    diagnostic,
 }: {
     profile: Profile | null;
     teacher: string;
+    diagnostic: { answered: number; total: number };
 }) {
     const [data, setData] = useState({
         experience: profile?.experience ?? '',
@@ -145,6 +147,26 @@ export default function Dashboard({
                         Activité proposée en fonction de votre objectif déclaré.
                     </p>
                 )}
+            </section>
+            <section className="space-y-2">
+                <h2 className="font-serif text-2xl">
+                    Mon diagnostic pédagogique
+                </h2>
+                <p>
+                    {diagnostic.answered} sur {diagnostic.total} situations
+                    traitées
+                </p>
+                <a
+                    className="inline-flex rounded-md border px-4 py-3 font-medium"
+                    href="/diagnostic"
+                >
+                    {diagnostic.answered === diagnostic.total
+                        ? 'Consulter mon bilan'
+                        : diagnostic.answered
+                          ? 'Reprendre mon diagnostic'
+                          : 'Commencer mon diagnostic'}{' '}
+                    →
+                </a>
             </section>
             <form
                 className="grid max-w-xl gap-5"

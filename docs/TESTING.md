@@ -1,5 +1,5 @@
 # Recette du lot initial
-48 tests Laravel réussis, 187 assertions, SQLite en mémoire et PHP 8.5. Les quatre tests TeacherProfileTest couvrent la reprise, le nettoyage des années lors du changement de situation, la validation, la propriété des réponses et le refus du compte non vérifié. La suite Fortify couvre notamment la signature, la limitation de connexion et la récupération du compte.
+50 tests Laravel réussis, 240 assertions, SQLite en mémoire et PHP 8.5. Les quatre tests TeacherProfileTest couvrent la reprise, le nettoyage des années lors du changement de situation, la validation, la propriété des réponses et le refus du compte non vérifié. La suite Fortify couvre notamment la signature, la limitation de connexion et la récupération du compte.
 
 La compilation des assets et tsc --noEmit ont réussi. Le test Chromium à une largeur de 390 px a créé un compte fictif, suivi son lien signé local, saisi une expérience, enregistré un objectif puis rechargé la page pour contrôler la reprise et la largeur de l’écran. Pour le reproduire, démarrer le serveur sur une base locale de recette et utiliser MAIL_MAILER=log. Installer Python Playwright et Chromium (/usr/bin/chromium), puis exécuter python tests/browser/parcours.py. CAP_TEST_URL permet de choisir le port. Le test crée un compte dans la base locale.
 
@@ -18,3 +18,5 @@ La compilation des assets et tsc --noEmit ont réussi. Le test Chromium à une l
 | REC-26 à 28 | Qualifier matching, rétention et indisponibilité des fournisseurs sur jeux validés. À réaliser. |
 | REC-29 | Parcours principal vérifié sur Chromium mobile. Recette visuelle complète et audit WCAG à réaliser. |
 | REC-30 | Migrations, assets et exécution locale vérifiés. Qualifier Compose et la restauration sur une machine vierge. |
+
+DiagnosticTest vérifie la version, les choix autorisés, le contrôle d’accès, l’isolation entre comptes, les doubles envois et la correspondance entre choix et conseil. Dans Chromium à 390 px, le parcours a été interrompu par un rechargement après la première réponse, puis achevé jusqu’au bilan et au retour au tableau de bord.
