@@ -1,0 +1,2 @@
+# Intégrations à construire
+Laravel pilotera l’état des simulations. Flowise assurera l’orchestration, MinerU l’extraction, Qwen la vectorisation et Mistral la génération documentaire. Avant activation, établir la finalité, les lieux de traitement, la conservation, les contrats et les tests de permission. L’enseignant écrira ses réponses. La synthèse en sortie restera facultative. Le lot actuel fonctionne entièrement sans appel à ces services.

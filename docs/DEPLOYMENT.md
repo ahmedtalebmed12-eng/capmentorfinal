@@ -1,0 +1,2 @@
+# Développement et déploiement
+L’installation SQLite du README est le chemin local de référence. Pour PostgreSQL, installer d’abord les sources et assets suivant le README, définir CAP_DB_PASSWORD, puis exécuter docker compose build, docker compose run --rm app php artisan migrate et docker compose up -d. Le port applicatif est lié à localhost. Le volume cap_data persiste les données. La qualification de cette variante et la restauration PostgreSQL restent à réaliser. Le serveur de développement Laravel doit être remplacé avant production.
