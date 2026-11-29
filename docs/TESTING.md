@@ -20,3 +20,5 @@ La compilation des assets et tsc --noEmit ont réussi. Le test Chromium à une l
 | REC-30 | Migrations, assets et exécution locale vérifiés. Qualifier Compose et la restauration sur une machine vierge. |
 
 DiagnosticTest vérifie la version, les choix autorisés, le contrôle d’accès, l’isolation entre comptes, les doubles envois et la correspondance entre choix et conseil. Dans Chromium à 390 px, le parcours a été interrompu par un rechargement après la première réponse, puis achevé jusqu’au bilan et au retour au tableau de bord.
+
+Recette formation et atelier : 53 tests Laravel réussis, 296 assertions. La capsule WebM de test vérifie le téléversement sur disque privé. Les tests couvrent la publication et son retrait, les autorisations, la reprise propre à chaque compte et les conflits de version des fiches. TypeScript et le build passent. Sous Chromium à 390 px, création d’une fiche de révision, édition dans Monaco, enregistrement, rechargement et export du texte ont réussi. Les six modèles livrés ont été compilés par latexmk avec shell escape désactivé. Le compilateur de sources utilisateur en production et la qualification des vidéos réelles restent ouverts.

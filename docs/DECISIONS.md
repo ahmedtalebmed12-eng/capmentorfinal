@@ -8,3 +8,7 @@
 - Chaque sauvegarde automatique porte la révision du profil affiché. Le serveur vérifie cette révision dans la requête SQL et retourne HTTP 409 en cas de conflit. Le professeur conserve la saisie à l’écran et peut recharger la version persistée.
 
 - Le diagnostic v1 présente trois situations fictives originales. Chaque réponse déclenche un conseil éditorial déterministe. Le bilan conserve le choix initial de l’enseignant pour lui permettre de relire son raisonnement. Une nouvelle édition doit recevoir un nouveau numéro de version. La validation du contenu revient au responsable pédagogique.
+
+- Les leçons peuvent être préparées sous forme de texte. Une capsule MP4 ou WebM peut être jointe à un brouillon existant. La publication et le retrait s’appliquent également à l’accès direct au fichier vidéo privé. La position de lecture est propre au compte.
+- La gestion du catalogue exige un compte vérifié, le rôle pédagogique ou administrateur et une double authentification confirmée. Les rôles sont attribués par la commande opérateur cap:role.
+- Les sources LaTeX sont privées. Chaque sauvegarde explicite ajoute une révision dans la même transaction que la mise à jour du projet. Une révision concurrente périmée est refusée. Les six modèles fournis sont originaux. La compilation locale des modèles fournis a lieu pendant la recette. L’exécution du code LaTeX fourni par les enseignants reste conditionnée à un service de compilation isolé.
