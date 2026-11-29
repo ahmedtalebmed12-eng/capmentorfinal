@@ -1,5 +1,5 @@
 # Recette du lot initial
-46 tests Laravel réussis, 176 assertions, SQLite en mémoire et PHP 8.5. Les quatre tests TeacherProfileTest couvrent la reprise, le nettoyage des années lors du changement de situation, la validation, la propriété des réponses et le refus du compte non vérifié. La suite Fortify couvre notamment la signature, la limitation de connexion et la récupération du compte.
+48 tests Laravel réussis, 187 assertions, SQLite en mémoire et PHP 8.5. Les quatre tests TeacherProfileTest couvrent la reprise, le nettoyage des années lors du changement de situation, la validation, la propriété des réponses et le refus du compte non vérifié. La suite Fortify couvre notamment la signature, la limitation de connexion et la récupération du compte.
 
 La compilation des assets et tsc --noEmit ont réussi. Le test Chromium à une largeur de 390 px a créé un compte fictif, suivi son lien signé local, saisi une expérience, enregistré un objectif puis rechargé la page pour contrôler la reprise et la largeur de l’écran. Pour le reproduire, démarrer le serveur sur une base locale de recette et utiliser MAIL_MAILER=log. Installer Python Playwright et Chromium (/usr/bin/chromium), puis exécuter python tests/browser/parcours.py. CAP_TEST_URL permet de choisir le port. Le test crée un compte dans la base locale.
 
@@ -7,7 +7,7 @@ La compilation des assets et tsc --noEmit ont réussi. Le test Chromium à une l
 | Critère | Vérification ou procédure restante |
 |---|---|
 | REC-01 | Tests Fortify et parcours navigateur local. Livraison SMTP à valider. |
-| REC-02 | Condition et reprise après enregistrement testées. Sauvegarde automatique et questionnaire administrable à construire. |
+| REC-02 | Sauvegarde automatique, reprise d’une saisie partielle, erreur réseau et conflit entre onglets vérifiés sous Chromium. Questionnaire administrable à construire. |
 | REC-03 | Profil et objectif persistés contrôlés par TeacherProfileTest. Indicateurs de formation à venir. |
 | REC-04 à 06 | Créer un geste, publier une capsule privée, interrompre puis reprendre une leçon. À réaliser. |
 | REC-07 à 12 | Tester fournisseur autorisé, scénario disponible, transitions, bilan, fidélité des citations et révision humaine. À réaliser. |

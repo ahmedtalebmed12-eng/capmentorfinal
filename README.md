@@ -23,7 +23,7 @@ npm run build
 php artisan serve
 ```
 
-Ouvrir http://localhost:8000, créer un compte et ouvrir le lien signé écrit dans storage/logs/laravel.log. Dans « Mon parcours », renseigner l’expérience, choisir un objectif et enregistrer. La prochaine activité apparaît après sauvegarde. Une nouvelle connexion restitue les choix du compte.
+Ouvrir http://localhost:8000, créer un compte et ouvrir le lien signé écrit dans storage/logs/laravel.log. Dans « Mon parcours », renseigner l’expérience, choisir un objectif et attendre la confirmation de sauvegarde automatique. La prochaine activité apparaît après sauvegarde. Une nouvelle connexion restitue les choix du compte.
 
 ## Vérification
 ```sh

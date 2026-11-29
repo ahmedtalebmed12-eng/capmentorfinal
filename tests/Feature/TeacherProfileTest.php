@@ -44,4 +44,24 @@ class TeacherProfileTest extends TestCase
             ->assertRedirect(route('verification.notice'));
         $this->assertDatabaseCount('teacher_profiles', 0);
     }
+
+    public function test_incomplete_draft_can_be_resumed_and_stale_writes_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $url = '/mon-parcours/brouillon';
+        $this->patchJson($url, ['revision' => 0, 'experience' => 'pratique'])->assertOk()->assertJsonPath('revision', 1);
+        $this->patchJson($url, ['revision' => 0])->assertConflict();
+        $this->patchJson($url, ['revision' => 1, 'experience' => 'pratique', 'years' => 81])->assertUnprocessable();
+        $this->patchJson($url, ['revision' => 1, 'experience' => 'debut', 'years' => 4])->assertOk();
+        $this->patchJson($url, ['revision' => 1])->assertConflict();
+        $this->assertDatabaseHas('teacher_profiles', ['experience' => 'debut', 'years' => null, 'revision' => 2]);
+        $this->actingAs(User::factory()->create())->patchJson($url, ['revision' => 2])->assertConflict();
+    }
+
+    public function test_explicit_save_invalidates_open_drafts(): void
+    {
+        $this->actingAs(User::factory()->create())->patchJson('/mon-parcours/brouillon', ['revision' => 0])->assertOk();
+        $this->put('/mon-parcours', ['experience' => 'debut'])->assertRedirect();
+        $this->patchJson('/mon-parcours/brouillon', ['revision' => 1])->assertConflict();
+    }
 }

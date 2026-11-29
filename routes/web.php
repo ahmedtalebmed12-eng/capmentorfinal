@@ -7,6 +7,7 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [TeacherProfileController::class, 'show'])->name('dashboard');
+    Route::patch('mon-parcours/brouillon', [TeacherProfileController::class, 'draft'])->name('parcours.draft');
     Route::put('mon-parcours', [TeacherProfileController::class, 'save'])->name('parcours.save');
 });
 

@@ -1,4 +1,5 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 const objectives = {
@@ -16,7 +17,8 @@ const objectives = {
     ],
 } as const;
 type Profile = {
-    experience: string;
+    revision: number;
+    experience: string | null;
     years: number | null;
     objective: keyof typeof objectives | null;
 };
@@ -28,12 +30,93 @@ export default function Dashboard({
     profile: Profile | null;
     teacher: string;
 }) {
-    const form = useForm({
+    const [data, setData] = useState({
         experience: profile?.experience ?? '',
         years: String(profile?.years ?? ''),
         objective: profile?.objective ?? '',
     });
-    const recommendation = profile?.objective && objectives[profile.objective];
+    const [saved, setSaved] = useState(data);
+    const [status, setStatus] = useState<
+        'idle' | 'saving' | 'saved' | 'error' | 'conflict'
+    >('idle');
+    const [error, setError] = useState('');
+    const revision = useRef(profile?.revision ?? 0);
+    const busy = useRef(false);
+    const dirty = data !== saved;
+    const save = useCallback(async () => {
+        if (!dirty || busy.current || status === 'conflict') return;
+        busy.current = true;
+        setStatus('saving');
+        try {
+            const token = document.cookie
+                .split('; ')
+                .find((c) => c.startsWith('XSRF-TOKEN='))
+                ?.slice(11);
+            const response = await fetch('/mon-parcours/brouillon', {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-XSRF-TOKEN': decodeURIComponent(token ?? ''),
+                },
+                body: JSON.stringify({ ...data, revision: revision.current }),
+            });
+            if (response.status === 409) {
+                setStatus('conflict');
+                return;
+            }
+            if (!response.ok) {
+                throw new Error(
+                    response.status === 422
+                        ? 'Vérifiez les réponses et le nombre d’années (0 à 80).'
+                        : 'Enregistrement impossible. Vérifiez votre connexion et réessayez.',
+                );
+            }
+            const result = await response.json();
+            revision.current = result.revision;
+            setSaved(data);
+            setStatus('saved');
+        } catch (cause) {
+            setError(
+                cause instanceof Error && cause.name === 'Error'
+                    ? cause.message
+                    : 'Connexion interrompue. Réessayez.',
+            );
+            setStatus('error');
+        } finally {
+            busy.current = false;
+        }
+    }, [data, dirty, status]);
+    useEffect(() => {
+        if (
+            !dirty ||
+            status === 'saving' ||
+            status === 'conflict' ||
+            status === 'error'
+        )
+            return;
+        const timer = window.setTimeout(() => void save(), 450);
+        return () => window.clearTimeout(timer);
+    }, [dirty, save, status]);
+    useEffect(() => {
+        if (!dirty) return;
+        const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
+    function edit(field: keyof typeof data, value: string) {
+        setData((previous) => ({
+            ...previous,
+            [field]: value,
+            ...(field === 'experience' && value !== 'pratique'
+                ? { years: '' }
+                : {}),
+        }));
+        if (status === 'error') setStatus('idle');
+    }
+    const recommendation =
+        saved.objective &&
+        objectives[saved.objective as keyof typeof objectives];
     return (
         <main className="mx-auto w-full max-w-5xl space-y-8 p-5 md:p-12">
             <Head title="Mon parcours" />
@@ -67,18 +150,15 @@ export default function Dashboard({
                 className="grid max-w-xl gap-5"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    form.put('/mon-parcours', { preserveScroll: true });
+                    void save();
                 }}
             >
                 <h2 className="font-serif text-2xl">Mon profil pédagogique</h2>
                 <label>
                     Expérience d’enseignement
                     <select
-                        required
-                        value={form.data.experience}
-                        onChange={(e) =>
-                            form.setData('experience', e.target.value)
-                        }
+                        value={data.experience}
+                        onChange={(e) => edit('experience', e.target.value)}
                     >
                         <option value="">Choisir une réponse</option>
                         <option value="debut">
@@ -87,28 +167,24 @@ export default function Dashboard({
                         <option value="pratique">J’ai déjà enseigné</option>
                     </select>
                 </label>
-                {form.data.experience === 'pratique' && (
+                {data.experience === 'pratique' && (
                     <label>
                         Années de pratique
                         <input
                             type="number"
                             min="0"
                             max="80"
-                            required
-                            value={form.data.years}
-                            onChange={(e) =>
-                                form.setData('years', e.target.value)
-                            }
+
+                            value={data.years}
+                            onChange={(e) => edit('years', e.target.value)}
                         />
                     </label>
                 )}
                 <label>
                     Objectif prioritaire
                     <select
-                        value={form.data.objective}
-                        onChange={(e) =>
-                            form.setData('objective', e.target.value)
-                        }
+                        value={data.objective}
+                        onChange={(e) => edit('objective', e.target.value)}
                     >
                         <option value="">Choisir plus tard</option>
                         {Object.entries(objectives).map(([key, [name]]) => (
@@ -118,16 +194,34 @@ export default function Dashboard({
                         ))}
                     </select>
                 </label>
-                <div role="alert">{Object.values(form.errors).join(' ')}</div>
-                <Button type="submit" disabled={form.processing}>
-                    {form.processing
-                        ? 'Enregistrement…'
-                        : 'Enregistrer mon parcours'}
-                </Button>
                 <p role="status">
-                    {form.recentlySuccessful &&
-                        'Votre parcours est enregistré.'}
+                    {status === 'conflict'
+                        ? 'Ce profil a été modifié ailleurs. Rechargez la page pour reprendre la dernière version.'
+                        : status === 'error'
+                          ? error
+                          : status === 'saving'
+                            ? 'Enregistrement…'
+                            : dirty
+                              ? 'Modifications en attente…'
+                              : status === 'saved'
+                                ? 'Votre parcours est enregistré.'
+                                : 'Vos réponses sont enregistrées automatiquement.'}
                 </p>
+                {status === 'conflict' ? (
+                    <Button
+                        type="button"
+                        onClick={() => window.location.reload()}
+                    >
+                        Recharger le profil
+                    </Button>
+                ) : (
+                    <Button
+                        type="submit"
+                        disabled={!dirty || status === 'saving'}
+                    >
+                        Enregistrer mon parcours
+                    </Button>
+                )}
             </form>
         </main>
     );
