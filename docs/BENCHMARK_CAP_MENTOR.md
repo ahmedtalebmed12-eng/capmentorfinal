@@ -46,3 +46,5 @@ Le bilan de l’essai E est revenu en 6,86 s après la modification du prompt de
 A et E ont utilisé des dialogues fictifs. La trace des connexions du serveur natif a observé uniquement `127.0.0.1:11434`, et celle de l’adaptateur a observé uniquement `127.0.0.1:8081`. La recette Chromium du simulateur intégré n’a détecté aucun accès micro ni chargement externe. Ces observations portent sur le banc testé et les processus instrumentés.
 
 Un essai de l’adaptateur FastAPI avec Ollama en backend a aussi généré une réplique de Yassine, puis un WAV de 210 988 octets. Un essai ciblé de la protection contre les répétitions confirme qu’une réplique identique est écartée et qu’une seconde génération peut être utilisée.
+
+[Recette SillyTavern sur le premier contact Nadia–Sami](EVALUATION_SILLYTAVERN.md)
