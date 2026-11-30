@@ -8,12 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * @property list<array{role: string, text: string, emotion?: string}> $messages
  * @property array<string, mixed>|null $review
+ * @property array<string, mixed>|null $scenario_card
+ * @property array<string, mixed>|null $next_scenario
  */
 class MentorSimulation extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['user_id', 'character', 'revision', 'messages', 'review', 'expires_at'];
+    protected $fillable = ['user_id', 'character', 'revision', 'messages', 'review', 'expires_at', 'scenario_card', 'next_scenario', 'source_simulation_id'];
 
     protected function casts(): array
     {
@@ -21,6 +23,8 @@ class MentorSimulation extends Model
             'revision' => 'integer',
             'messages' => 'encrypted:array',
             'review' => 'encrypted:array',
+            'scenario_card' => 'encrypted:array',
+            'next_scenario' => 'encrypted:array',
             'expires_at' => 'datetime',
         ];
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\MentorSimulation;
 use App\Services\MentorEngine;
+use App\Services\MentorScenario;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,7 +22,7 @@ class MentorSimulationController extends Controller
         $enabled = (bool) config('simulation.enabled');
         $active = $enabled
             ? MentorSimulation::where('user_id', $request->user()->id)
-                ->where('expires_at', '>', now())->latest()->first()
+                ->where('expires_at', '>', now())->latest()->orderByDesc('id')->first()
             : null;
 
         return Inertia::render('simulation', [
@@ -91,6 +92,34 @@ class MentorSimulationController extends Controller
         return response()->json($this->update($run, ['review' => $review]));
     }
 
+    public function suggest(Request $request, string $simulation, MentorScenario $scenarios): JsonResponse
+    {
+        $run = $this->owned($request, $simulation);
+        abort_if($run->review === null, 409, 'Terminez la simulation pour obtenir une proposition.');
+
+        return response()->json($this->state($scenarios->suggest($run)));
+    }
+
+    public function launchSuggestion(Request $request, string $simulation): JsonResponse
+    {
+        $run = $this->owned($request, $simulation);
+        $card = $run->next_scenario;
+        abort_if($card === null, 409, 'Générez d’abord une proposition.');
+
+        $next = MentorSimulation::firstOrCreate(
+            ['user_id' => $request->user()->id, 'source_simulation_id' => $run->id],
+            [
+                'character' => $card['voice'],
+                'scenario_card' => $card,
+                'revision' => 0,
+                'messages' => [['role' => 'assistant', 'text' => $card['opening'], 'emotion' => 'reserved']],
+                'expires_at' => now()->addDays(max(1, config('simulation.retention_days'))),
+            ],
+        );
+
+        return response()->json($this->state($next), $next->wasRecentlyCreated ? 201 : 200);
+    }
+
     public function audio(Request $request, string $simulation, int $message, MentorEngine $engine): Response
     {
         $run = $this->owned($request, $simulation);
@@ -146,7 +175,8 @@ class MentorSimulationController extends Controller
     {
         return [
             'character' => $run->character,
-            'card' => Arr::only(config('simulation.characters.'.$run->character), ['name', 'scenario', 'persona']),
+            'card' => Arr::only($run->scenario_card ?? config('simulation.characters.'.$run->character),
+                ['name', 'scenario', 'persona', 'focus', 'success']),
             'messages' => $messages,
         ];
     }
@@ -156,6 +186,12 @@ class MentorSimulationController extends Controller
      */
     private function state(MentorSimulation $run): array
     {
-        return $run->only(['id', 'character', 'revision', 'messages', 'review']) + ['maxTurns' => self::MAX_TURNS];
+        $publicFields = ['name', 'role', 'scenario', 'title', 'focus_label', 'success'];
+
+        return $run->only(['id', 'character', 'revision', 'messages', 'review']) + [
+            'maxTurns' => self::MAX_TURNS,
+            'scenario' => $run->scenario_card ? Arr::only($run->scenario_card, $publicFields) : null,
+            'suggestion' => $run->next_scenario ? Arr::only($run->next_scenario, $publicFields) : null,
+        ];
     }
 }

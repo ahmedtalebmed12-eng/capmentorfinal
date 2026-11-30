@@ -46,3 +46,5 @@ La version est désactivée par défaut. Les essais utilisent des situations et 
 - Qwen2.5-1.5B-Instruct-GGUF sous Apache-2.0. Ollama et llama.cpp sont sous MIT. FastAPI, Uvicorn, HTTPX, Pydantic, Loguru et ONNX Runtime portent respectivement MIT, BSD-3-Clause, BSD-3-Clause, MIT, MIT et MIT. NumPy est sous BSD-3-Clause. [Qwen2.5](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) · [Ollama](https://github.com/ollama/ollama/blob/main/LICENSE) · [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE)
 
 [Résultats mesurés](BENCHMARK_CAP_MENTOR.md) · [Audit de l’amont et des composants](AUDIT_OPEN_LLM_VTUBER.md)
+
+[Scénarios adaptatifs générés depuis le bilan](SCENARIOS_ADAPTATIFS.md)

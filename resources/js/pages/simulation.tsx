@@ -24,9 +24,12 @@ type Simulation = {
     revision: number;
     review: Review | null;
     maxTurns: number;
+    scenario: Scenario | null;
+    suggestion: Scenario | null;
 };
 
 type Character = { name: string; role: string; scenario: string };
+type Scenario = Character & { title: string; focus_label: string; success: string };
 
 async function request<T>(
     url: string,
@@ -98,7 +101,7 @@ export default function SimulationPage({
         [],
     );
 
-    const character = run ? characters[run.character] : null;
+    const character = run ? (run.scenario ?? characters[run.character]) : null;
     const last =
         run?.messages.findLastIndex((line) => line.role === 'assistant') ?? -1;
     const visibleLine = run?.messages[playing ?? last];
@@ -341,6 +344,7 @@ export default function SimulationPage({
                         <p className="text-sm text-muted-foreground">
                             {showingChild ? 'Élève' : character.role}
                         </p>
+                        {run.scenario && <p className="mt-3 font-medium">{run.scenario.title}</p>}
                         <p className="mt-3 text-sm">{character.scenario}</p>
                     </aside>
 
@@ -464,6 +468,38 @@ export default function SimulationPage({
                                         Voir les formations
                                     </Link>
                                 </div>
+                                <div className="space-y-3 border-t pt-4">
+                                    <h3 className="font-semibold">Prochaine mise en situation</h3>
+                                    {run.suggestion ? (
+                                        <>
+                                            <p className="text-sm text-muted-foreground">{run.suggestion.focus_label}</p>
+                                            <h4 className="font-medium">{run.suggestion.title}</h4>
+                                            <p>{run.suggestion.scenario}</p>
+                                            <p className="text-sm"><strong>Objectif</strong> · {run.suggestion.success}</p>
+                                            <Button disabled={busy} onClick={() => {
+                                                allowPlayback();
+                                                void perform(async () => {
+                                                    const created = await request<Simulation>(base + '/scenario/lancer', 'POST');
+                                                    setRun(created);
+                                                    setDraft('');
+                                                    setAudioError('');
+                                                    if (!created.review && created.revision === 0) {
+                                                        void listen(0, '/simulation/' + created.id);
+                                                    }
+                                                });
+                                            }}>Lancer cette situation</Button>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p>Créez une mise en situation à partir de votre bilan.</p>
+                                            <Button variant="outline" disabled={busy} onClick={() =>
+                                                void perform(async () => setRun(
+                                                    await request<Simulation>(base + '/scenario', 'POST'),
+                                                ))
+                                            }>Générer une situation</Button>
+                                        </>
+                                    )}
+                                </div>
                             </section>
                         )}
                         <div className="flex flex-wrap gap-2">
@@ -475,7 +511,7 @@ export default function SimulationPage({
                                     setChoosing(true);
                                 }}
                             >
-                                Nouvelle situation
+                                {run.review ? 'Retour au catalogue' : 'Nouvelle situation'}
                             </Button>
                             <Button
                                 variant="outline"

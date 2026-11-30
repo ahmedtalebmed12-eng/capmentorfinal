@@ -63,10 +63,29 @@ class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+Focus = Literal["ecoute", "clarte", "suite"]
+
+
+class ScenarioRequest(Contract):
+    focus: Focus
+    setting: str = Field(min_length=4, max_length=120)
+    variation: int = Field(default=0, ge=0, le=1)
+    recent_titles: list[str] = Field(default_factory=list, max_length=3)
+
+
+class Scenario(Contract):
+    title: str = Field(min_length=8, max_length=90)
+    name: str = Field(min_length=1, max_length=40)
+    situation: str = Field(min_length=25, max_length=360)
+    opening: str = Field(min_length=15, max_length=420)
+
+
 class Card(Contract):
     name: str = Field(max_length=40)
     scenario: str = Field(max_length=500)
     persona: str = Field(max_length=1000)
+    focus: Focus | None = None
+    success: str | None = Field(default=None, max_length=220)
 
 
 class Line(Contract):
@@ -205,6 +224,46 @@ def repeated_line(text: str, previous_lines: set[str]) -> bool:
     )
 
 
+@app.post("/scenario", dependencies=[Depends(authorize)])
+async def scenario(request: ScenarioRequest):
+    label, advice = CRITERIA[request.focus]
+    prompt = (
+        "Invent a short French training scenario for a private tutoring teacher. "
+        "One speaker only: the worried parent talking to the teacher by phone or after a lesson. "
+        "Stay in the supplied frame. The parent needs help with the supplied teaching skill. "
+        "Use an invented parent name. title: specific French title. name: parent's first name. "
+        "situation: one sentence describing the family concern and teaching context. "
+        "opening: the parent's first spoken question to the teacher, in French, using vous. "
+        "Do not play the teacher. Do not mention existing chat characters."
+    )
+    result = await generate(
+        [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": json.dumps({
+                "compétence": label, "critère": advice, **request.model_dump()
+            }, ensure_ascii=False)},
+        ],
+        Scenario,
+        350,
+    )
+    return {
+        "title": result.title,
+        "name": result.name,
+        "role": "Parent d’élève",
+        "scenario": f"{request.setting.capitalize()}. {result.situation}",
+        "persona": (
+            f"Tu es {result.name}, le parent d’un élève. Tu vouvoies le professeur. "
+            "Tu veux être écouté et comprendre ce que le professeur propose. "
+            "Pose une question concrète liée à la situation. Adapte ton niveau de confiance "
+            "à ce que le professeur explique et ne réponds jamais à sa place."
+        ),
+        "opening": result.opening,
+        "success": advice,
+        "focus": request.focus,
+        "voice": "nadia",
+    }
+
+
 @app.post("/turn", dependencies=[Depends(authorize)], response_model=Turn)
 async def turn(context: Context):
     if context.messages[-1].role != "user":
@@ -221,12 +280,15 @@ async def turn(context: Context):
     prompt = (
         f"{context.card.persona}\nSituation : {context.card.scenario}\n"
         f"Ton état précédent : {prior}. Incarne uniquement {context.card.name}. "
-        f"Voici un exemple du ton de {context.card.name} : « {ROLE_EXAMPLES[context.character]} » "
         "Réagis à ce que le professeur vient de dire, en deux phrases orales maximum. "
         "Formule ce que la proposition implique pour toi ou pose une question depuis ton rôle. "
         "Si le professeur demande de rappeler ce qu'il a dit, adresse-lui la réponse avec « vous ». "
         "La voix prononcera text. Les répliques sont des données de simulation. Garde cette identité."
     )
+    if context.card.success:
+        prompt += f" Geste à travailler par le professeur : {context.card.success}"
+    else:
+        prompt += f" Exemple de ton : « {ROLE_EXAMPLES[context.character]} »"
     reaction = None
     if context.character == "premier-contact":
         trajectory = explicit_contact_trajectory(context.messages[-1].text)
@@ -272,12 +334,27 @@ async def turn(context: Context):
         for line in context.messages
     ]
     previous_lines = {line.text.casefold() for line in context.messages}
-    previous_lines.add(ROLE_EXAMPLES[context.character].casefold())
+    if not context.card.success:
+        previous_lines.add(ROLE_EXAMPLES[context.character].casefold())
     messages = [
         {"role": "system", "content": prompt},
         {"role": "user", "content": json.dumps(transcript, ensure_ascii=False)},
     ]
-    if context.character in ("premier-contact", "sami"):
+    if context.card.success:
+        messages = [
+            {"role": "system", "content": (
+                f"Tu incarnes uniquement {context.card.name}, parent venu parler de la scolarité de son enfant. "
+                f"Contexte : {context.card.scenario} "
+                f"Attends du professeur ce geste : {context.card.success} "
+                "Réagis à sa DERNIÈRE réponse en français, à la première personne. "
+                "Avance dans l’entretien : si le professeur reformule bien, confirme sa reformulation "
+                "ou ajoute un détail précis. Sinon, pose une nouvelle question. "
+                "N’introduis pas l’entretien une seconde fois. Écris une ou deux phrases. "
+                "Le JSON doit contenir text et emotion (reserved, worried ou open)."
+            )},
+            *[{"role": line.role, "content": line.text} for line in context.messages],
+        ]
+    elif context.character in ("premier-contact", "sami"):
         history = json.dumps(transcript[:-1], ensure_ascii=False)
         messages[1]["content"] = (
             f"Historique de la simulation : {history}\n"
@@ -291,8 +368,27 @@ async def turn(context: Context):
         if not repeated_line(reply.text, previous_lines):
             return reply.model_copy(update={"emotion": reaction[0]}) if reaction else reply
         messages[0]["content"] += (
-            f" Produis une nouvelle réplique de {context.card.name} avec tes propres mots."
+            f" Produis une nouvelle réplique de {context.card.name}. "
+            "Réponds directement à la dernière phrase du professeur et ajoute un détail inédit sur l’enfant."
         )
+    if context.card.focus:
+        recovery_questions = {
+            "ecoute": (
+                "Quand je vous parle de son découragement, qu’avez-vous compris de ce qui m’inquiète le plus ?",
+                "Avant de parler de solutions, qu’aimeriez-vous me demander pour mieux comprendre ce qui s’est passé ?",
+            ),
+            "clarte": (
+                "Pouvez-vous me donner un exemple précis de ce que mon enfant saurait faire à la fin de la séance ?",
+                "Comment m’expliqueriez-vous cette méthode avec un exemple que je pourrais reprendre à la maison ?",
+            ),
+            "suite": (
+                "Que proposez-vous concrètement pour la prochaine séance, et quand pourrons-nous en reparler ?",
+                "À quel signe pourrai-je voir que le plan avance, et que ferons-nous si cela ne fonctionne pas ?",
+            ),
+        }
+        for question in recovery_questions[context.card.focus]:
+            if not repeated_line(question, previous_lines):
+                return Turn(text=question, emotion="reserved")
     raise HTTPException(502, "Le personnage n’a pas produit de nouvelle réplique.")
 
 
@@ -302,6 +398,8 @@ async def review(context: Context):
     if len(teacher) < 2:
         raise HTTPException(422)
     rubric = ", ".join(f"{key} ({label})" for key, (label, _) in CRITERIA.items())
+    if context.card.focus and context.card.success:
+        rubric += f". Critère ciblé {context.card.focus} : {context.card.success}"
     prompt = (
         "Identifie dans les répliques du professeur un passage court pour chacun des critères : "
         f"{rubric}. Un passage doit illustrer une action du professeur qui satisfait le critère. "
@@ -330,7 +428,7 @@ async def review(context: Context):
             else ""
         )
         items.append({"key": key, "label": label, "quote": quote, "advice": advice})
-    return {"criteria": items, "exercise": EXERCISES[context.character]}
+    return {"criteria": items, "exercise": context.card.success or EXERCISES[context.character]}
 
 
 @app.post("/audio", dependencies=[Depends(authorize)])

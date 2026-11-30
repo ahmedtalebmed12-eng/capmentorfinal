@@ -45,6 +45,8 @@ Route::middleware(['auth', 'verified', 'throttle:30,1'])
         Route::get('/', 'index')->name('simulation.index');
         Route::post('/', 'create');
         Route::post('/{simulation}/tour', 'turn')->whereUuid('simulation');
+        Route::post('/{simulation}/scenario', 'suggest')->whereUuid('simulation');
+        Route::post('/{simulation}/scenario/lancer', 'launchSuggestion')->whereUuid('simulation');
         Route::post('/{simulation}/bilan', 'finish')->whereUuid('simulation');
         Route::get('/{simulation}/audio/{message}', 'audio')->whereUuid('simulation')->whereNumber('message');
         Route::delete('/{simulation}', 'destroy')->whereUuid('simulation');
