@@ -60,10 +60,20 @@ class MentorSimulationController extends Controller
         $messages = $run->messages;
         abort_unless(count($messages) < self::MAX_TURNS * 2 + 1, 409, 'La simulation est prête pour le bilan.');
         $messages[] = ['role' => 'user', 'text' => $data['text']];
-        $result = $engine->request('turn', $this->context($run, $messages))->json();
+        $context = $this->context($run, $messages);
+        $childJoins = $run->character === 'premier-contact' && count($messages) === 4;
+        if ($childJoins) {
+            $context['character'] = 'sami';
+            $context['card'] = config('simulation.reference_child');
+        }
+        $result = $engine->request('turn', $context)->json();
         abort_unless(is_array($result) && is_string($result['text'] ?? null)
             && in_array($result['emotion'] ?? null, ['reserved', 'worried', 'open'], true), 502);
-        $messages[] = ['role' => 'assistant', 'text' => $result['text'], 'emotion' => $result['emotion']];
+        $line = ['role' => 'assistant', 'text' => $result['text'], 'emotion' => $result['emotion']];
+        if ($childJoins) {
+            $line['speaker'] = 'sami';
+        }
+        $messages[] = $line;
 
         return response()->json($this->update($run, ['messages' => $messages]));
     }
@@ -86,7 +96,7 @@ class MentorSimulationController extends Controller
         $run = $this->owned($request, $simulation);
         $line = $run->messages[$message] ?? null;
         abort_unless(($line['role'] ?? null) === 'assistant', 404);
-        $audio = $engine->request('audio', ['character' => $run->character, 'text' => $line['text']]);
+        $audio = $engine->request('audio', ['character' => $line['speaker'] ?? $run->character, 'text' => $line['text']]);
         abort_unless(str_starts_with($audio->body(), 'RIFF') && substr($audio->body(), 8, 4) === 'WAVE', 502);
 
         return response($audio->body(), 200, ['Content-Type' => 'audio/wav', 'Cache-Control' => 'private, no-store']);
@@ -129,7 +139,7 @@ class MentorSimulationController extends Controller
     }
 
     /**
-     * @param  list<array{role: string, text: string, emotion?: string}>  $messages
+     * @param  list<array{role: string, text: string, emotion?: string, speaker?: string}>  $messages
      * @return array<string, mixed>
      */
     private function context(MentorSimulation $run, array $messages): array

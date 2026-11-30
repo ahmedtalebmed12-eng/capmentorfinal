@@ -9,6 +9,7 @@ type Line = {
     role: 'user' | 'assistant';
     text: string;
     emotion?: Emotion;
+    speaker?: 'sami';
 };
 
 type Review = {
@@ -100,7 +101,10 @@ export default function SimulationPage({
     const character = run ? characters[run.character] : null;
     const last =
         run?.messages.findLastIndex((line) => line.role === 'assistant') ?? -1;
-    const emotion = run?.messages[playing ?? last]?.emotion ?? 'reserved';
+    const visibleLine = run?.messages[playing ?? last];
+    const emotion = visibleLine?.emotion ?? 'reserved';
+    const showingChild = visibleLine?.speaker === 'sami';
+    const isParent = !showingChild && run?.character !== 'yassine';
     const turns = run ? (run.messages.length - 1) / 2 : 0;
     const base = run ? '/simulation/' + run.id : '/simulation';
     const showCards = enabled && (!run || choosing);
@@ -190,18 +194,20 @@ export default function SimulationPage({
         }
     }
 
+    function allowPlayback() {
+        try {
+            void preparePlayback().context.resume().catch(() => {});
+        } catch {
+            // The manual listening control remains available.
+        }
+    }
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (!run || busy || !draft.trim()) {
             return;
         }
-        try {
-            void preparePlayback()
-                .context.resume()
-                .catch(() => {});
-        } catch {
-            // The manual listening control remains usable when playback is restricted.
-        }
+        allowPlayback();
         void perform(async () => {
             const updated = await request<Simulation>(base + '/tour', 'POST', {
                 revision: run.revision,
@@ -231,20 +237,21 @@ export default function SimulationPage({
                                 type="button"
                                 disabled={busy}
                                 className="rounded-xl border p-5 text-left hover:bg-muted disabled:opacity-60"
-                                onClick={() =>
+                                onClick={() => {
+                                    allowPlayback();
                                     void perform(async () => {
-                                        setRun(
-                                            await request<Simulation>(
-                                                '/simulation',
-                                                'POST',
-                                                { character: id },
-                                            ),
+                                        const created = await request<Simulation>(
+                                            '/simulation',
+                                            'POST',
+                                            { character: id },
                                         );
+                                        setRun(created);
                                         setDraft('');
                                         setAudioError('');
                                         setChoosing(false);
-                                    })
-                                }
+                                        void listen(0, '/simulation/' + created.id);
+                                    });
+                                }}
                             >
                                 <strong className="block text-lg">
                                     {card.name} · {card.role}
@@ -275,7 +282,7 @@ export default function SimulationPage({
                             <span
                                 className={
                                     'absolute inset-x-[24%] top-[15%] h-[66%] rounded-t-full ' +
-                                    (run.character === 'nadia'
+                                    (isParent
                                         ? 'bg-[#4b2d2b]'
                                         : 'bg-[#292520]')
                                 }
@@ -322,17 +329,17 @@ export default function SimulationPage({
                             <span
                                 className={
                                     'absolute inset-x-[14%] top-[79%] h-[36%] rounded-t-full ' +
-                                    (run.character === 'nadia'
+                                    (isParent
                                         ? 'bg-[#753c60]'
                                         : 'bg-[#155e63]')
                                 }
                             />
                         </div>
                         <h2 className="text-xl font-semibold">
-                            {character.name}
+                            {showingChild ? 'Sami' : character.name}
                         </h2>
                         <p className="text-sm text-muted-foreground">
-                            {character.role}
+                            {showingChild ? 'Élève' : character.role}
                         </p>
                         <p className="mt-3 text-sm">{character.scenario}</p>
                     </aside>
@@ -352,7 +359,7 @@ export default function SimulationPage({
                                     <p className="font-semibold">
                                         {line.role === 'user'
                                             ? 'Vous'
-                                            : character.name}
+                                            : line.speaker === 'sami' ? 'Sami' : character.name}
                                     </p>
                                     <p className="mt-1 break-words whitespace-pre-wrap">
                                         {line.text}

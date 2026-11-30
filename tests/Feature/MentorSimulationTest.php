@@ -13,6 +13,39 @@ class MentorSimulationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_first_contact_uses_the_reference_opening_and_private_audio(): void
+    {
+        config(['simulation.enabled' => true, 'simulation.engine_token' => str_repeat('x', 32)]);
+        Http::preventStrayRequests();
+        Http::fake([
+            '127.0.0.1:8765/audio' => Http::response("RIFF\x00\x00\x00\x00WAVE"),
+            '127.0.0.1:8765/turn' => Http::sequence()
+                ->push(['text' => 'Sami pourrait vous expliquer.', 'emotion' => 'open'])
+                ->push(['text' => 'Les fractions me découragent.', 'emotion' => 'worried'])
+                ->push(['text' => 'Comment l’aiderez-vous à reprendre confiance ?', 'emotion' => 'reserved']),
+        ]);
+
+        $opening = "Bonjour. Je préfère être franche avec vous : nous avons déjà essayé plusieurs professeurs et rien n'a vraiment changé. Mon fils commence même à détester les mathématiques. Comment puis-je savoir que cette fois sera différente ?";
+        $run = $this->actingAs(User::factory()->create())
+            ->postJson('/simulation', ['character' => 'premier-contact'])
+            ->assertCreated()
+            ->assertJsonPath('character', 'premier-contact')
+            ->assertJsonPath('messages.0.text', $opening)
+            ->assertJsonPath('messages.0.emotion', 'worried')
+            ->json();
+
+        $this->get('/simulation/'.$run['id'].'/audio/0')->assertOk()->assertHeader('Content-Type', 'audio/wav');
+        Http::assertSent(fn (Request $request) => $request['character'] === 'premier-contact' && $request['text'] === $opening);
+        $this->postJson('/simulation/'.$run['id'].'/tour', ['text' => 'Je comprends votre inquiétude.', 'revision' => 0])->assertOk();
+        $this->postJson('/simulation/'.$run['id'].'/tour', ['text' => 'Sami, que souhaites-tu me dire ?', 'revision' => 1])
+            ->assertOk()->assertJsonPath('messages.4.speaker', 'sami');
+        $this->get('/simulation/'.$run['id'].'/audio/4')->assertOk();
+        Http::assertSent(fn (Request $request) => $request->url() === 'http://127.0.0.1:8765/audio' && $request['character'] === 'sami');
+        $this->postJson('/simulation/'.$run['id'].'/tour', ['text' => 'Regardons un exemple ensemble.', 'revision' => 2])->assertOk();
+        Http::assertSent(fn (Request $request) => $request->url() === 'http://127.0.0.1:8765/turn'
+            && $request['character'] === 'premier-contact' && ($request['messages'][4]['speaker'] ?? null) === 'sami');
+    }
+
     public function test_turns_are_private_encrypted_and_revision_checked(): void
     {
         config(['simulation.enabled' => true, 'simulation.engine_token' => str_repeat('x', 32)]);

@@ -14,3 +14,9 @@ Les phases coach, simulateur, bibliothèque, RAG, atelier LaTeX, matching et ana
 Le catalogue, les brouillons, la publication, le retrait, l’ajout ultérieur d’une capsule et la lecture privée avec reprise sont implémentés. Le contrôle de rôle et de MFA protège les actions pédagogiques. Il reste à étendre l’administration aux autres domaines et à intégrer les vidéos de formation réelles, les sous-titres, le référentiel MGP et les prérequis.
 
 L’atelier comporte six modèles compilables, la création de projets privés, l’éditeur Monaco, l’enregistrement versionné et l’export de sources. Restent notamment le multifichier, la sauvegarde automatique des projets, le compilateur isolé avec aperçu PDF, le corpus autorisé, le RAG et les fonctions conversationnelles. Les objectifs de production restent à qualifier.
+
+## Scénario de référence du moteur local
+
+Le premier contact Nadia–Sami est intégré avec des locuteurs persistés par réplique et deux voix. Les scripts d’installation, de démarrage et de recette se trouvent dans `services/cap-mentor-engine/`. La version 1,5B satisfait les trois trajectoires mesurées, la version 0,5B échoue sur deux. Voir [l’audit de reprise](00_AUDIT_EXISTANT.md) et [les résultats](15_RESULTATS_TESTS.md).
+
+Restent à qualifier la généralisation à des formulations libres, la qualité pédagogique et la charge. L’animation existante suit l’amplitude audio. L’alignement par visèmes et l’avatar professionnel restent à intégrer. Un pilote utilisant des données réelles requiert la validation des licences des voix, du traitement des données et des règles d’exploitation.
