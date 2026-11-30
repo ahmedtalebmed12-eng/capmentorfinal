@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DiagnosticController;
+use App\Http\Controllers\MentorSimulationController;
 use App\Http\Controllers\TeacherProfileController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\WorkshopController;
@@ -38,3 +39,13 @@ Route::middleware(['auth', 'verified'])->controller(WorkshopController::class)->
     Route::put('/atelier/{project}', 'save')->whereNumber('project');
     Route::get('/atelier/{project}/sources/{revision}', 'download')->whereNumber(['project', 'revision']);
 });
+
+Route::middleware(['auth', 'verified', 'throttle:30,1'])
+    ->controller(MentorSimulationController::class)->prefix('simulation')->group(function () {
+        Route::get('/', 'index')->name('simulation.index');
+        Route::post('/', 'create');
+        Route::post('/{simulation}/tour', 'turn')->whereUuid('simulation');
+        Route::post('/{simulation}/bilan', 'finish')->whereUuid('simulation');
+        Route::get('/{simulation}/audio/{message}', 'audio')->whereUuid('simulation')->whereNumber('message');
+        Route::delete('/{simulation}', 'destroy')->whereUuid('simulation');
+    });

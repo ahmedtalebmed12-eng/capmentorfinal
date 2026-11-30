@@ -4,6 +4,7 @@ import {
     LayoutGrid,
     NotebookPen,
     MessagesSquare,
+    AudioLines,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -28,6 +29,7 @@ const mainNavItems: NavItem[] = [
         href: '/diagnostic',
         icon: MessagesSquare,
     },
+    { title: 'Simulation orale', href: '/simulation', icon: AudioLines },
     { title: 'Atelier pédagogique', href: '/atelier', icon: NotebookPen },
 ];
 
