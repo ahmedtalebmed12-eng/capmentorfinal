@@ -24,7 +24,11 @@ La base de données repart de zéro à chaque redémarrage du conteneur ; le con
 
 ## Méthode 2 : installation manuelle
 
-Prérequis : PHP 8.3 ou plus (extensions pdo_sqlite, sqlite3, mbstring, intl, zip, curl, openssl, fileinfo), Composer 2, Node.js 22 ou plus, Python 3.11 ou plus.
+Prérequis :
+
+- PHP 8.3 ou plus, accessible par la commande `php` (il est appelé pendant `npm run build`), avec les extensions pdo_sqlite, sqlite3, mbstring, intl, zip, curl, openssl, fileinfo. Sous Windows, activer ces extensions dans `php.ini` et renseigner `curl.cainfo` et `openssl.cafile` vers un fichier de certificats (par exemple `cacert.pem` de https://curl.se/docs/caextract.html) ; sans cela, la compilation LaTeX en ligne échoue avec « Service de compilation injoignable ».
+- Composer 2 et Node.js 22 ou plus.
+- Python **3.11 ou 3.12** (pas 3.13 ou plus : `numpy==1.26.4` n'a pas de version installable au-delà).
 
 Depuis le dossier du projet :
 
@@ -33,6 +37,8 @@ cp .env.example .env
 composer install
 php artisan key:generate
 ```
+
+Sous Windows (PowerShell), la première commande s'écrit `Copy-Item .env.example .env`.
 
 Dans `.env`, renseigner au minimum :
 
@@ -50,9 +56,16 @@ CAP_RAG_ANSWERS=local
 CAP_EEF_ENABLED=true
 ```
 
-Puis :
+Ces lignes existent déjà dans `.env` : modifier leur valeur plutôt que les ajouter une seconde fois. Créer aussi le dossier indiqué dans `CAP_MENTOR_VOICES`.
+
+Puis créer la base, vide, et préparer l'application :
 
 ```
+# Linux / macOS
+touch database/database.sqlite
+# Windows (PowerShell)
+New-Item database/database.sqlite -ItemType File
+
 php artisan migrate
 php artisan cap:content restore
 npm ci
@@ -62,7 +75,7 @@ services/cap-mentor-engine/.venv/bin/pip install -r services/cap-mentor-engine/r
 services/cap-mentor-engine/.venv/bin/python -m piper.download_voices --download-dir <dossier voices> fr_FR-siwis-medium fr_FR-upmc-medium
 ```
 
-Sous Windows, remplacer `.venv/bin/` par `.venv\Scripts\`. Créer d'abord le fichier `database/database.sqlite` s'il n'existe pas.
+Sous Windows, remplacer `.venv/bin/` par `.venv\Scripts\`. Pour l'import de PDF dans la Bibliothèque, installer `pdftotext` (paquet poppler-utils sous Linux ; il est fourni avec Git for Windows dans `C:\Program Files\Git\ucrt64\bin\pdftotext.exe`) et indiquer son chemin dans `CAP_PDFTOTEXT_BINARY`.
 
 Lancer ensuite deux terminaux :
 
@@ -92,6 +105,18 @@ Ouvrir http://127.0.0.1:8082. La commande `php artisan cap:agent-status` vérifi
 - L'IA (Gemini) et la compilation exigent Internet ; le reste fonctionne hors ligne.
 - La transcription de la voix du professeur et l'OCR MinerU sont désactivés dans la configuration de démonstration.
 - Les quotas de démonstration limitent l'IA à 30 générations par invité et par jour.
+
+## Dépannage
+
+| Symptôme | Cause et solution |
+|---|---|
+| Docker : `port is already allocated` | Le port 8000 est pris. Dans `docker-compose.demo.yml`, remplacer `"8000:8000"` par `"8080:8000"` et ouvrir http://localhost:8080. |
+| Docker : `env_file ... required` non reconnu | Docker Compose trop ancien. Mettre Docker Desktop à jour, ou créer un fichier `.env.demo` (même vide). |
+| La page s'affiche sans mise en forme (méthode manuelle) | L'interface n'a pas été compilée : relancer `npm run build`. |
+| Réponses marquées « mode de repli » ou « moteur indisponible » | Clé Gemini absente ou invalide, ou moteur IA arrêté. Vérifier avec `php artisan cap:agent-status`. |
+| « Le moteur d'IA n'est pas configuré » | `CAP_MENTOR_ENGINE_TOKEN` vide ou de moins de 32 caractères dans `.env`. |
+| Compilation LaTeX : « Service de compilation injoignable » | Pas d'Internet, ou certificats PHP absents sous Windows (voir prérequis). |
+| « Limite quotidienne de la démo atteinte » | Quota de démonstration : mettre `CAP_GUEST_MODE=false` ou augmenter `CAP_GUEST_AI_DAILY`. |
 
 ## Documentation
 
