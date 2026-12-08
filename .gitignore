@@ -64,3 +64,6 @@ storage/app/private/agent-evaluations/
 /docs/WP07_*.pdf
 /EEF/
 compte-local.txt
+
+# Clé Gemini du lancement Docker de démonstration.
+.env.demo

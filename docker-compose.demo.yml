@@ -1,0 +1,49 @@
+# Lancement de démonstration sur n'importe quel PC (Windows, macOS, Linux) avec Docker Desktop :
+#   docker compose -f docker-compose.demo.yml up --build
+# puis ouvrir http://localhost:8000
+# Même image que le déploiement Render : site Laravel + moteur IA + voix dans un conteneur.
+# La clé Gemini se met dans un fichier .env.demo (voir INSTALLATION.md) ; sans elle, l'application
+# fonctionne en mode de repli (réponses sans génération IA).
+services:
+  cap-mentor:
+    build:
+      context: .
+      dockerfile: Dockerfile.render
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env.demo
+        required: false
+    environment:
+      PORT: "8000"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8000
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: sqlite
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      CAP_GUEST_MODE: "true"
+      CAP_GUEST_AI_DAILY: "30"
+      CAP_DEMO_AI_GLOBAL_DAILY: "500"
+      CAP_MENTOR_SIMULATION_ENABLED: "true"
+      CAP_MENTOR_LLM_BACKEND: gemini
+      CAP_MENTOR_MODEL: gemini-3.5-flash-lite
+      CAP_MENTOR_EXTERNAL_AI_ALLOWED: "true"
+      CAP_MENTOR_AGENT: local
+      CAP_COACH_DRIVER: local
+      CAP_MENTOR_EFFORT: low
+      CAP_MENTOR_JSON_MODE: schema
+      CAP_EEF_ENABLED: "true"
+      CAP_COACH_ENABLED: "true"
+      CAP_RAG_ANSWERS: local
+      CAP_MENTOR_VOICE_ENABLED: "true"
+      CAP_MENTOR_VOICES: /opt/voices
+      CAP_MENTOR_STT_ENABLED: "false"
+      CAP_MENTOR_GROUP_ENABLED: "true"
+      CAP_MENTOR_GROUP_POLICY_PATH: services/cap-mentor-engine/rl/policies/group-v1.json
+      CAP_LATEX_DRIVER: remote
+      CAP_LATEX_REMOTE_URL: https://latex.ytotech.com/builds/sync
+      CAP_PDFTOTEXT_BINARY: /usr/bin/pdftotext

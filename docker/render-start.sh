@@ -4,7 +4,18 @@ set -eu
 cd /app
 
 # Render génère une valeur base64 de 256 bits ; Laravel attend le préfixe base64:.
-case "${APP_KEY:-}" in base64:*) ;; "") echo "APP_KEY manquante" >&2; exit 1 ;; *) export APP_KEY="base64:$APP_KEY" ;; esac
+# Sans valeur (Docker local), une clé aléatoire est créée pour cette exécution.
+case "${APP_KEY:-}" in
+    base64:*) ;;
+    "") export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')" ;;
+    *) export APP_KEY="base64:$APP_KEY" ;;
+esac
+# Jeton partagé Laravel <-> moteur : généré s'il est absent (32 caractères minimum).
+TOKEN="${CAP_MENTOR_ENGINE_TOKEN:-}"
+if [ "${#TOKEN}" -lt 32 ]; then
+    TOKEN="$(php -r 'echo bin2hex(random_bytes(24));')"
+fi
+export CAP_MENTOR_ENGINE_TOKEN="$TOKEN"
 
 # Render fournit RENDER_EXTERNAL_URL (https://...onrender.com).
 export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost}}"
