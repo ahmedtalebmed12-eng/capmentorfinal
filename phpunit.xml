@@ -19,6 +19,18 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="CAP_MENTOR_SIMULATION_ENABLED" value="false" force="true"/>
+        <env name="CAP_MENTOR_GROUP_ENABLED" value="false" force="true"/>
+        <env name="CAP_MENTOR_STT_ENABLED" value="false" force="true"/>
+        <env name="CAP_MENTOR_VOICE_ENABLED" value="true" force="true"/>
+        <env name="CAP_COACH_ENABLED" value="false" force="true"/>
+        <env name="CAP_COACH_DRIVER" value="scripted" force="true"/>
+        <env name="CAP_ORCHESTRATOR_ROUTER" value="rules" force="true"/>
+        <env name="CAP_MENTOR_AGENT" value="scripted" force="true"/>
+        <env name="CAP_RAG_ANSWERS" value="extractive" force="true"/>
+        <env name="CAP_EEF_ENABLED" value="false" force="true"/>
+        <env name="CAP_RAG_EMBEDDINGS" value="none" force="true"/>
+        <env name="CAP_MENTOR_EXTERNAL_AI_ALLOWED" value="false" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

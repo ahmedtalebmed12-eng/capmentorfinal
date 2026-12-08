@@ -9,3 +9,6 @@
 CHANGELOG.md export-ignore
 README.md export-ignore
 .github/workflows/browser-tests.yml export-ignore
+
+# Les scripts Windows gardent des fins de ligne CRLF.
+*.bat text eol=crlf

@@ -1,6 +1,11 @@
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { t } from '@/lib/i18n';
 import { Link } from '@inertiajs/react';
+import { ArrowLeft } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import CapStripe from '@/components/cap-stripe';
 import type { AuthLayoutProps } from '@/types';
+
 export default function AuthSimpleLayout({
     children,
     title,
@@ -9,40 +14,41 @@ export default function AuthSimpleLayout({
     return (
         <main className="cap-auth">
             <aside>
-                <Link href="/">
+                <Link href="/" aria-label={t('Accueil Cap Mentor')}>
                     <AppLogo />
                 </Link>
-                <div>
-                    <small>L’académie des professeurs</small>
-                    <h2>
-                        Votre prochain
-                        <br />
-                        déclic commence
-                        <br />
-                        ici.
-                    </h2>
+                <div className="max-lg:hidden">
+                    <h2>{t('Un élève en confiance, ça se prépare.')}</h2>
                     <p>
-                        Les bons mots, les bons réflexes et les bonnes
-                        ressources pour faire grandir la confiance de vos
-                        élèves.
+                        {t(
+                            'Formations courtes, mises en situation et atelier de fiches : tout ce qu’il faut pour que votre prochain cours donne envie de revenir.',
+                        )}
                     </p>
-                    <ul>
-                        <li>Des formations courtes et concrètes</li>
-                        <li>Des mises en situation pédagogiques</li>
-                        <li>Des supports adaptés à votre cours</li>
-                    </ul>
                 </div>
-                <blockquote>
-                    Un enseignant qui prend confiance, c’est un élève qui ose à
-                    nouveau.
-                </blockquote>
+                <figure className="max-lg:hidden">
+                    <blockquote>
+                        {t(
+                            '« Qu’est-ce qui lui semble le plus difficile aujourd’hui ? » La question qui ouvre la plupart des premiers rendez-vous réussis.',
+                        )}
+                    </blockquote>
+                    <figcaption>
+                        {t('Le réflexe relationnel Cap Mission')}
+                    </figcaption>
+                </figure>
+                <CapStripe />
             </aside>
             <section>
-                <Link href="/" className="cap-back">
-                    ← Retour à l’accueil
+                <div className="mb-4 flex justify-end">
+                    <LanguageSwitcher />
+                </div>
+                <Link
+                    href="/"
+                    className="cap-back inline-flex items-center gap-2"
+                >
+                    <ArrowLeft size={16} aria-hidden />{' '}
+                    {t('Retour à l’accueil')}
                 </Link>
                 <div className="cap-auth-form">
-                    <small>Votre espace enseignant</small>
                     <h1>{title}</h1>
                     <p>{description}</p>
                     {children}

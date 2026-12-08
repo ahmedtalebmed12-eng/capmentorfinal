@@ -40,7 +40,10 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'canImportFeedbacks' => (bool) $request->user()?->can('admin-feedbacks'),
+                'canGuideTeachers' => (bool) $request->user()?->can('mentor-feedback'),
             ],
+            'flash' => ['status' => fn () => $request->session()->get('status')],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

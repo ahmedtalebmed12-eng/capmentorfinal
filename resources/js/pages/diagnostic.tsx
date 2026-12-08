@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form, Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 
@@ -22,16 +23,17 @@ export default function Diagnostic({
 }) {
     return (
         <main className="mx-auto w-full max-w-3xl space-y-8 p-5 md:p-12">
-            <Head title="Diagnostic pédagogique" />
+            <Head title={t('Diagnostic pédagogique')} />
             <header>
                 <Link href="/dashboard" className="text-sm underline">
-                    Retour à mon parcours
+                    {t('Retour à mon parcours')}
                 </Link>
                 <h1 className="mt-5 font-serif text-4xl">
-                    Mon diagnostic pédagogique
+                    {t('Mon diagnostic pédagogique')}
                 </h1>
                 <p className="mt-3">
-                    {reviews.length} sur {total} situations traitées
+                    {reviews.length} {t('sur')}
+                    {total} {t('situations traitées')}
                 </p>
             </header>
             {next && (
@@ -78,7 +80,7 @@ export default function Diagnostic({
                                 {errors.choice || errors.version}
                             </div>
                             <Button disabled={processing}>
-                                Valider ma réponse
+                                {t('Valider ma réponse')}
                             </Button>
                         </>
                     )}
@@ -87,7 +89,9 @@ export default function Diagnostic({
             {reviews.length > 0 && (
                 <section className="space-y-5">
                     <h2 className="font-serif text-2xl">
-                        {next ? 'Mes premiers conseils' : 'Mon bilan initial'}
+                        {next
+                            ? t('Mes premiers conseils')
+                            : t('Mon bilan initial')}
                     </h2>
                     {reviews.map((review) => (
                         <article
@@ -95,7 +99,10 @@ export default function Diagnostic({
                             className="space-y-3 rounded-xl bg-[#fcede5] p-5 text-[#232323]"
                         >
                             <h3 className="font-semibold">{review.title}</h3>
-                            <p>Votre choix — {review.choice}</p>
+                            <p>
+                                {t('Votre choix —')}
+                                {review.choice}
+                            </p>
                             <p>{review.advice}</p>
                         </article>
                     ))}
@@ -105,5 +112,5 @@ export default function Diagnostic({
     );
 }
 Diagnostic.layout = {
-    breadcrumbs: [{ title: 'Mon diagnostic', href: '/diagnostic' }],
+    breadcrumbs: [{ title: t('Mon diagnostic'), href: '/diagnostic' }],
 };

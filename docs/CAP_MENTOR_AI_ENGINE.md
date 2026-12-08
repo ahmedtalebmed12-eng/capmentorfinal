@@ -48,3 +48,5 @@ La version est désactivée par défaut. Les essais utilisent des situations et 
 [Résultats mesurés](BENCHMARK_CAP_MENTOR.md) · [Audit de l’amont et des composants](AUDIT_OPEN_LLM_VTUBER.md)
 
 [Scénarios adaptatifs générés depuis le bilan](SCENARIOS_ADAPTATIFS.md)
+
+[Coach réflexif et retours de l’équipe pédagogique](COACH_REFLEXIF.md)

@@ -1,5 +1,10 @@
+@php
+    $uiLocale = request()->cookie('cap_locale', 'fr');
+    $uiLocale = in_array($uiLocale, ['fr', 'en', 'ar', 'ary'], true) ? $uiLocale : 'fr';
+    $uiRtl = in_array($uiLocale, ['ar', 'ary'], true);
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
+<html lang="{{ $uiLocale === 'ary' ? 'ar-MA' : $uiLocale }}" dir="{{ $uiRtl ? 'rtl' : 'ltr' }}" @class(['dark' => ($appearance ?? 'system') == 'dark'])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -21,7 +21,15 @@ class TeacherProfileController extends Controller
             'profile' => $profile,
             'lessonCount' => DB::table('lessons')->where('published', true)->count(),
             'projectCount' => DB::table('latex_projects')->where('user_id', $request->user()->id)->count(),
+            'documentCount' => DB::table('knowledge_documents')->where('user_id', $request->user()->id)->count(),
+            'recentProjects' => DB::table('latex_projects')->where('user_id', $request->user()->id)
+                ->orderByDesc('updated_at')->limit(3)->get(['id', 'title', 'revision', 'updated_at']),
             'teacher' => $request->user()->name,
+            'features' => [
+                'coach' => (bool) config('coach.enabled'),
+                'simulation' => (bool) config('simulation.enabled'),
+                'voice' => (bool) config('simulation.voice_enabled'),
+            ],
             'diagnostic' => [
                 'total' => count(config('diagnostic.situations')),
                 'answered' => DB::table('diagnostic_answers')->where('user_id', $request->user()->id)

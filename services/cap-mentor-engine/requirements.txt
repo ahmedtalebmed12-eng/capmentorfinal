@@ -1,8 +1,5 @@
-fastapi==0.128.0
-uvicorn==0.40.0
-httpx==0.28.1
-loguru==0.7.3
-pydantic==2.12.5
+-r requirements-text.txt
 piper-tts==1.8.0
 onnxruntime==1.23.2
 numpy==1.26.4
+anthropic==2.15.0

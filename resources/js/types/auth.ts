@@ -14,6 +14,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    canGuideTeachers?: boolean;
+    canImportFeedbacks?: boolean;
 };
 
 /* @chisel-passkeys */

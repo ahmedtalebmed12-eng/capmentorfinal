@@ -1,3 +1,5 @@
+import { GoogleLoginButton } from '@/components/google-login-button';
+import { t } from '@/lib/i18n';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -19,12 +21,14 @@ import PasskeyVerify from '@/components/passkey-verify';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    googleEnabled: boolean;
 };
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ googleEnabled, status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Se connecter" />
+            <Head title={t('Se connecter')} />
+            <GoogleLoginButton enabled={googleEnabled} />
 
             {/* @chisel-passkeys */}
             <PasskeyVerify />
@@ -40,7 +44,7 @@ export default function Login({ status, canResetPassword }: Props) {
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">
-                                    Adresse électronique
+                                    {t('Adresse électronique')}
                                 </Label>
                                 <Input
                                     id="email"
@@ -58,7 +62,7 @@ export default function Login({ status, canResetPassword }: Props) {
                             <div className="grid gap-2">
                                 <div className="flex items-center">
                                     <Label htmlFor="password">
-                                        Mot de passe
+                                        {t('Mot de passe')}
                                     </Label>
                                     {canResetPassword && (
                                         <TextLink
@@ -66,7 +70,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Mot de passe oublié ?
+                                            {t('Mot de passe oublié ?')}
                                         </TextLink>
                                     )}
                                 </div>
@@ -76,7 +80,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Mot de passe"
+                                    placeholder={t('Mot de passe')}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -88,7 +92,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={3}
                                 />
                                 <Label htmlFor="remember">
-                                    Rester connecté
+                                    {t('Rester connecté')}
                                 </Label>
                             </div>
 
@@ -100,15 +104,15 @@ export default function Login({ status, canResetPassword }: Props) {
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
-                                Se connecter
+                                {t('Se connecter')}
                             </Button>
                         </div>
 
                         {/* @chisel-registration */}
                         <div className="text-center text-sm text-muted-foreground">
-                            Première visite ?{' '}
+                            {t('Première visite ?')}{' '}
                             <TextLink href={register()} tabIndex={5}>
-                                Créer un compte
+                                {t('Créer un compte')}
                             </TextLink>
                         </div>
                         {/* @end-chisel-registration */}
@@ -126,6 +130,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Ravi de vous retrouver.',
-    description: 'Retrouvez votre parcours pédagogique.',
+    title: t('Ravi de vous retrouver.'),
+    description: t('Retrouvez votre parcours pédagogique.'),
 };

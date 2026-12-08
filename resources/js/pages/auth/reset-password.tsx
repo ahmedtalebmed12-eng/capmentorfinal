@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -16,7 +17,7 @@ type Props = {
 export default function ResetPassword({ token, email, passwordRules }: Props) {
     return (
         <>
-            <Head title="Réinitialiser le mot de passe" />
+            <Head title={t('Réinitialiser le mot de passe')} />
 
             <Form
                 {...update.form()}
@@ -26,7 +27,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
+                            <Label htmlFor="email">{t('Email')}</Label>
                             <Input
                                 id="email"
                                 type="email"
@@ -43,14 +44,16 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Mot de passe</Label>
+                            <Label htmlFor="password">
+                                {t('Mot de passe')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
                                 autoFocus
-                                placeholder="Mot de passe"
+                                placeholder={t('Mot de passe')}
                                 passwordrules={passwordRules}
                             />
                             <InputError message={errors.password} />
@@ -58,14 +61,14 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Confirmer le mot de passe
+                                {t('Confirmer le mot de passe')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
                                 className="mt-1 block w-full"
-                                placeholder="Confirmer le mot de passe"
+                                placeholder={t('Confirmer le mot de passe')}
                                 passwordrules={passwordRules}
                             />
                             <InputError
@@ -81,7 +84,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             data-test="reset-password-button"
                         >
                             {processing && <Spinner />}
-                            Réinitialiser le mot de passe
+                            {t('Réinitialiser le mot de passe')}
                         </Button>
                     </div>
                 )}
@@ -91,6 +94,6 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 }
 
 ResetPassword.layout = {
-    title: 'Réinitialiser le mot de passe',
-    description: 'Choisissez votre nouveau mot de passe.',
+    title: t('Réinitialiser le mot de passe'),
+    description: t('Choisissez votre nouveau mot de passe.'),
 };

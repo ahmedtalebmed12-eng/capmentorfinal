@@ -1,3 +1,5 @@
+import { GoogleLoginButton } from '@/components/google-login-button';
+import { t } from '@/lib/i18n';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -13,10 +15,11 @@ import {
 import PasskeyVerify from '@/components/passkey-verify';
 /* @end-chisel-passkeys */
 
-export default function ConfirmPassword() {
+export default function ConfirmPassword({ googleEnabled = false }: { googleEnabled?: boolean }) {
     return (
         <>
-            <Head title="Confirmer le mot de passe" />
+            <Head title={t('Confirmer le mot de passe')} />
+            {googleEnabled && <GoogleLoginButton enabled confirm />}
 
             {/* @chisel-passkeys */}
             <PasskeyVerify
@@ -24,7 +27,7 @@ export default function ConfirmPassword() {
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label="Confirm with passkey"
+                label={t('Confirm with passkey')}
                 loadingLabel="Confirming..."
                 separator="Or confirm with password"
             />
@@ -34,11 +37,13 @@ export default function ConfirmPassword() {
                 {({ processing, errors }) => (
                     <div className="space-y-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Mot de passe</Label>
+                            <Label htmlFor="password">
+                                {t('Mot de passe')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder="Mot de passe"
+                                placeholder={t('Mot de passe')}
                                 autoComplete="current-password"
                                 autoFocus
                             />
@@ -53,7 +58,7 @@ export default function ConfirmPassword() {
                                 data-test="confirm-password-button"
                             >
                                 {processing && <Spinner />}
-                                Confirmer le mot de passe
+                                {t('Confirmer le mot de passe')}
                             </Button>
                         </div>
                     </div>
@@ -64,7 +69,8 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirmer le mot de passe',
-    description:
+    title: t('Confirmer le mot de passe'),
+    description: t(
         'This is a secure area of the application. Please confirm your password before continuing.',
+    ),
 };

@@ -1,3 +1,5 @@
+import { GoogleLoginButton } from '@/components/google-login-button';
+import { t } from '@/lib/i18n';
 import { Form, Head } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
@@ -11,12 +13,14 @@ import { store } from '@/routes/register';
 
 type Props = {
     passwordRules: string;
+    googleEnabled: boolean;
 };
 
-export default function Register({ passwordRules }: Props) {
+export default function Register({ passwordRules, googleEnabled }: Props) {
     return (
         <>
-            <Head title="Inscription" />
+            <Head title={t('Inscription')} />
+            <GoogleLoginButton enabled={googleEnabled} />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -27,7 +31,7 @@ export default function Register({ passwordRules }: Props) {
                     <>
                         <div className="grid gap-6">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Nom complet</Label>
+                                <Label htmlFor="name">{t('Nom complet')}</Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -36,7 +40,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Nom complet"
+                                    placeholder={t('Nom complet')}
                                 />
                                 <InputError
                                     message={errors.name}
@@ -46,7 +50,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="email">
-                                    Adresse électronique
+                                    {t('Adresse électronique')}
                                 </Label>
                                 <Input
                                     id="email"
@@ -61,14 +65,16 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Mot de passe</Label>
+                                <Label htmlFor="password">
+                                    {t('Mot de passe')}
+                                </Label>
                                 <PasswordInput
                                     id="password"
                                     required
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Mot de passe"
+                                    placeholder={t('Mot de passe')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -76,7 +82,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Confirmer le mot de passe
+                                    {t('Confirmer le mot de passe')}
                                 </Label>
                                 <PasswordInput
                                     id="password_confirmation"
@@ -84,7 +90,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirmer le mot de passe"
+                                    placeholder={t('Confirmer le mot de passe')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -99,14 +105,14 @@ export default function Register({ passwordRules }: Props) {
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
-                                Créer mon compte
+                                {t('Créer mon compte')}
                             </Button>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
-                            Déjà inscrit ?{' '}
+                            {t('Déjà inscrit ?')}{' '}
                             <TextLink href={login()} tabIndex={6}>
-                                Se connecter
+                                {t('Se connecter')}
                             </TextLink>
                         </div>
                     </>
@@ -117,7 +123,8 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Créer un compte',
-    description:
+    title: t('Créer un compte'),
+    description: t(
         'Renseignez vos coordonnées pour ouvrir votre espace enseignant.',
+    ),
 };

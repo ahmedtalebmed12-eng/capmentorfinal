@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 // Components
 import { Form, Head } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
@@ -12,7 +13,7 @@ import { email } from '@/routes/password';
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Mot de passe oublié" />
+            <Head title={t('Mot de passe oublié')} />
 
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
@@ -26,7 +27,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="email">
-                                    Adresse électronique
+                                    {t('Adresse électronique')}
                                 </Label>
                                 <Input
                                     id="email"
@@ -49,7 +50,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <LoaderCircle className="h-4 w-4 animate-spin" />
                                     )}
-                                    Envoyer le lien
+                                    {t('Envoyer le lien')}
                                 </Button>
                             </div>
                         </>
@@ -57,8 +58,8 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </Form>
 
                 <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Revenir à la</span>
-                    <TextLink href={login()}>connexion</TextLink>
+                    <span>{t('Revenir à la')}</span>
+                    <TextLink href={login()}>{t('connexion')}</TextLink>
                 </div>
             </div>
         </>
@@ -66,7 +67,8 @@ export default function ForgotPassword({ status }: { status?: string }) {
 }
 
 ForgotPassword.layout = {
-    title: 'Mot de passe oublié',
-    description:
+    title: t('Mot de passe oublié'),
+    description: t(
         'Indiquez votre adresse pour recevoir un lien de réinitialisation.',
+    ),
 };

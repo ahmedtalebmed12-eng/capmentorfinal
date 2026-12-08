@@ -1,0 +1,79 @@
+# Blueprint Render : un service web gratuit (Laravel + moteur IA dans le même conteneur).
+# Données de démo éphémères : la base SQLite repart à zéro à chaque redémarrage.
+services:
+  - type: web
+    name: cap-mentor
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /up
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: sqlite
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: MAIL_MAILER
+        value: log
+      # Mode démo public : compte invité anonyme, quotas IA.
+      - key: CAP_GUEST_MODE
+        value: "true"
+      - key: CAP_GUEST_AI_DAILY
+        value: "30"
+      - key: CAP_DEMO_AI_GLOBAL_DAILY
+        value: "500"
+      # Moteur IA (même conteneur, 127.0.0.1).
+      - key: CAP_MENTOR_SIMULATION_ENABLED
+        value: "true"
+      - key: CAP_MENTOR_ENGINE_TOKEN
+        generateValue: true
+      - key: CAP_MENTOR_LLM_BACKEND
+        value: gemini
+      - key: CAP_MENTOR_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CAP_MENTOR_EXTERNAL_AI_ALLOWED
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CAP_EEF_ENABLED
+        value: "true"
+      - key: CAP_MENTOR_AGENT
+        value: local
+      - key: CAP_COACH_DRIVER
+        value: local
+      - key: CAP_MENTOR_EFFORT
+        value: low
+      - key: CAP_MENTOR_JSON_MODE
+        value: schema
+      - key: CAP_COACH_ENABLED
+        value: "true"
+      - key: CAP_RAG_ANSWERS
+        value: local
+      - key: CAP_MENTOR_VOICE_ENABLED
+        value: "true"
+      - key: CAP_MENTOR_VOICES
+        value: /opt/voices
+      - key: CAP_MENTOR_STT_ENABLED
+        value: "false"
+      - key: CAP_MENTOR_GROUP_ENABLED
+        value: "true"
+      - key: CAP_MENTOR_GROUP_POLICY_PATH
+        value: services/cap-mentor-engine/rl/policies/group-v1.json
+      # Compilation LaTeX par service HTTP (pas de bubblewrap sur Render).
+      - key: CAP_LATEX_DRIVER
+        value: remote
+      - key: CAP_LATEX_REMOTE_URL
+        value: https://latex.ytotech.com/builds/sync
+      - key: CAP_PDFTOTEXT_BINARY
+        value: /usr/bin/pdftotext

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { Form, Head, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 export default function Administration({
@@ -12,11 +13,11 @@ export default function Administration({
 }) {
     return (
         <main className="mx-auto w-full max-w-3xl space-y-6 p-5 md:p-12">
-            <Head title="Gestion des formations" />
+            <Head title={t('Gestion des formations')} />
             <Link href="/formation" className="underline">
-                Catalogue de formation
+                {t('Catalogue de formation')}
             </Link>
-            <h1 className="font-serif text-3xl">Gérer les leçons</h1>
+            <h1 className="font-serif text-3xl">{t('Gérer les leçons')}</h1>
             <Form
                 action="/formation/gestion"
                 method="post"
@@ -26,12 +27,12 @@ export default function Administration({
                 {({ errors, processing }) => (
                     <>
                         {[
-                            ['module', 'Module'],
-                            ['title', 'Titre de la leçon'],
-                            ['objective', 'Objectif pédagogique'],
+                            ['module', t('Module')],
+                            ['title', t('Titre de la leçon')],
+                            ['objective', t('Objectif pédagogique')],
                             [
                                 'transcript',
-                                'Texte de la leçon ou transcription',
+                                t('Texte de la leçon ou transcription'),
                             ],
                         ].map(([key, label]) => (
                             <label key={key}>
@@ -44,8 +45,9 @@ export default function Administration({
                             </label>
                         ))}
                         <label>
-                            Capsule vidéo facultative (MP4 ou WebM, 100 Mo
-                            maximum)
+                            {t(
+                                'Capsule vidéo facultative (MP4 ou WebM, 100 Mo maximum)',
+                            )}
                             <input
                                 type="file"
                                 name="video"
@@ -57,7 +59,7 @@ export default function Administration({
                             {Object.values(errors).join(' ')}
                         </div>
                         <Button disabled={processing}>
-                            Créer un brouillon
+                            {t('Créer un brouillon')}
                         </Button>
                     </>
                 )}
@@ -65,7 +67,7 @@ export default function Administration({
             {lessons.map((l) => (
                 <article key={l.id} className="space-y-3 rounded border p-4">
                     <h2>{l.title}</h2>
-                    <p>{l.published ? 'Publié' : 'Brouillon'}</p>
+                    <p>{l.published ? t('Publié') : t('Brouillon')}</p>
                     {!l.published && !l.has_video && (
                         <Form
                             method="post"
@@ -74,7 +76,7 @@ export default function Administration({
                             {({ processing, errors }) => (
                                 <>
                                     <label>
-                                        Ajouter la capsule à cette leçon
+                                        {t('Ajouter la capsule à cette leçon')}
                                         <input
                                             required
                                             name="video"
@@ -85,7 +87,7 @@ export default function Administration({
                                     </label>
                                     <p role="alert">{errors.video}</p>
                                     <Button disabled={processing}>
-                                        Joindre la vidéo
+                                        {t('Joindre la vidéo')}
                                     </Button>
                                 </>
                             )}
@@ -101,8 +103,8 @@ export default function Administration({
                                 />
                                 <Button disabled={processing}>
                                     {l.published
-                                        ? 'Retirer du catalogue'
-                                        : 'Publier'}
+                                        ? t('Retirer du catalogue')
+                                        : t('Publier')}
                                 </Button>
                             </>
                         )}

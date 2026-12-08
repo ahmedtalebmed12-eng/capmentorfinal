@@ -1,7 +1,11 @@
 <?php
 
 return [
+    'allow_local_activation' => env('CAP_MENTOR_ALLOW_LOCAL_ACTIVATION', false),
     'enabled' => env('CAP_MENTOR_SIMULATION_ENABLED', false),
+    'teacher_input_mode' => 'text',
+    'microphone_enabled' => env('CAP_MENTOR_STT_ENABLED', false),
+    'voice_enabled' => env('CAP_MENTOR_VOICE_ENABLED', true),
     'engine_port' => (int) env('CAP_MENTOR_ENGINE_PORT', 8765),
     'engine_token' => env('CAP_MENTOR_ENGINE_TOKEN', ''),
     'retention_days' => (int) env('CAP_MENTOR_RETENTION_DAYS', 7),

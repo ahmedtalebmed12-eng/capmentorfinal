@@ -42,3 +42,7 @@ Le plan, la couverture et les limites du lot figurent dans docs/.
 Après mise à jour de la branche, exécuter les migrations et reconstruire les assets. Dans **Formation**, les enseignants voient les leçons publiées. Le responsable active la double authentification dans les réglages du compte. Un opérateur disposant d’un accès au serveur peut alors attribuer le rôle avec `php artisan cap:role adresse@example.org pedagogique`. Dans **Gérer les leçons**, créer le texte et l’objectif, joindre la capsule au brouillon puis publier. Le retrait du catalogue révoque les prochains accès au média. Pour les fichiers volumineux, configurer upload_max_filesize à 100M, post_max_size au-dessus de 100M et ajuster la limite du serveur HTTP.
 
 Dans **Atelier pédagogique**, choisir un modèle, nommer la fiche, modifier la source dans Monaco et enregistrer une version. Chaque version de la source peut être téléchargée au format .tex. Les versions du projet restent accessibles à son propriétaire.
+
+## Feedbacks de démonstration et identifiants réels
+
+Dans Administration → Feedbacks CSV, les lots préparés sont téléchargeables puis importables avec aperçu et confirmation. `php artisan cap:prepare-feedback-demo` prépare le fichier ODS fourni et trois identités fictives en environnement local. La colonne **Identifiant externe** permet ensuite de mémoriser le rattachement aux comptes enseignants réels, après choix et confirmation administrateur. Voir [le mode d’emploi et les limites](docs/FEEDBACK_DEMO.md).

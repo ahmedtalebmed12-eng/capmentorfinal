@@ -42,3 +42,25 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+
+# Retours bruts des familles : données personnelles, jamais versionnées.
+cap-feedback.ods
+
+# Environnement Python et résultats privés des essais de l'agent.
+services/cap-mentor-engine/.venv/
+services/mineru/.venv/
+services/mineru/.cache/
+__pycache__/
+storage/app/private/agent-evaluations/
+/CapMentor*.zip.part
+
+# Ressources vocales générées depuis les dépendances npm.
+/public/vad/
+# Environnements Python Windows, sorties locales et fichiers lourds non nécessaires au déploiement.
+.venv-win/
+/tmp/
+/output/
+/docs/*.zip
+/docs/WP07_*.pdf
+/EEF/
+compte-local.txt

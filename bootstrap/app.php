@@ -16,7 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trimStrings(except: ['source']);
-        $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+        // Render termine le HTTPS devant l'application : faire confiance à son proxy (liens https corrects).
+        if (env('RENDER')) {
+            $middleware->trustProxies(at: '*');
+        }
+        // Mode démo : un visiteur non connecté reçoit un compte invité plutôt que l'écran de connexion.
+        $middleware->redirectGuestsTo(fn () => config('demo.guest_mode') ? '/essai' : route('login'));
+        $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'cap_locale']);
 
         $middleware->web(append: [
             HandleAppearance::class,

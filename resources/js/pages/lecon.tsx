@@ -1,93 +1,227 @@
+import { t } from '@/lib/i18n';
 import { Head, Link } from '@inertiajs/react';
+import { ArrowRight, BookOpen, Check, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
+import CourseOutline, { completeCourseItem } from '@/components/course-outline';
+import type { CourseModule } from '@/components/course-outline';
+import { jsonRequest } from '@/lib/json-request';
+
 type Lesson = {
     id: number;
     title: string;
     module: string;
+    moduleId: number | null;
     objective: string;
     transcript: string;
+    transcriptLabel: string;
     hasVideo: boolean;
+    completed: boolean;
+    readings: { id: number; title: string }[];
 };
 export default function Lecon({
     lesson,
     seconds,
+    modules: initialModules = [],
 }: {
     lesson: Lesson;
     seconds: number;
+    modules?: CourseModule[];
 }) {
+    const [modules, setModules] = useState(initialModules);
+    const [completed, setCompleted] = useState(lesson.completed);
     const [status, setStatus] = useState('');
+    const [finishing, setFinishing] = useState(false);
+    const video = useRef<HTMLVideoElement>(null);
     const pending = useRef(false);
+    const pendingCompletion = useRef(false);
     const last = useRef(seconds);
-    async function save(time: number) {
-        const position = Math.floor(time);
-        if (pending.current || position === last.current) return;
+    const currentModule = modules.find(
+        (module) => module.id === lesson.moduleId,
+    );
+    const items = currentModule?.items ?? [];
+    const next =
+        items[items.findIndex((item) => item.id === 'video-' + lesson.id) + 1];
+    async function save(time: number, finish = false): Promise<void> {
+        const position = Math.max(0, Math.floor(time));
+        if (finish) {
+            pendingCompletion.current = true;
+            setFinishing(true);
+        }
+        if (
+            pending.current ||
+            (position === last.current && !pendingCompletion.current)
+        )
+            return;
         pending.current = true;
+        const markComplete = pendingCompletion.current;
+        pendingCompletion.current = false;
+        if (markComplete) setFinishing(true);
         try {
-            const token = document.cookie
-                .split('; ')
-                .find((c) => c.startsWith('XSRF-TOKEN='))
-                ?.slice(11);
-            const response = await fetch(
+            await jsonRequest(
                 '/formation/' + lesson.id + '/progression',
-                {
-                    method: 'PUT',
-                    headers: {
-                        Accept: 'application/json',
-                        'Content-Type': 'application/json',
-                        'X-XSRF-TOKEN': decodeURIComponent(token ?? ''),
-                    },
-                    body: JSON.stringify({ seconds: position }),
-                },
+                'PUT',
+                { seconds: position, completed: markComplete },
             );
-            if (!response.ok || response.redirected) throw new Error();
             last.current = position;
-            setStatus('Position de lecture enregistrée.');
+            if (markComplete) {
+                setCompleted(true);
+                setModules((current) =>
+                    completeCourseItem(current, 'video-' + lesson.id),
+                );
+            }
+            setStatus(
+                markComplete
+                    ? t(
+                          'Capsule terminée. Vous pouvez la revoir à tout moment.',
+                      )
+                    : t('Position de lecture enregistrée.'),
+            );
         } catch {
-            setStatus('La position de lecture n’a pas pu être enregistrée.');
+            setStatus(
+                t(
+                    'L’enregistrement a échoué. Réessayez avant de quitter cette page.',
+                ),
+            );
         } finally {
             pending.current = false;
+            setFinishing(false);
+            if (pendingCompletion.current)
+                void save(video.current?.currentTime ?? position, true);
         }
     }
     return (
-        <main className="mx-auto w-full max-w-3xl space-y-6 p-5 md:p-12">
+        <main className="course-page">
             <Head title={lesson.title} />
-            <Link href="/formation" className="underline">
-                Retour au catalogue
-            </Link>
-            <header>
-                <p>{lesson.module}</p>
-                <h1 className="font-serif text-4xl">{lesson.title}</h1>
-            </header>
-            <p>{lesson.objective}</p>
-            {lesson.hasVideo && (
-                <>
-                    <video
-                        controls
-                        preload="metadata"
-                        className="w-full"
-                        src={'/formation/' + lesson.id + '/video'}
-                        onLoadedMetadata={(e) => {
-                            e.currentTarget.currentTime = Math.min(
-                                seconds,
-                                e.currentTarget.duration || seconds,
-                            );
-                        }}
-                        onTimeUpdate={(e) => {
-                            if (
-                                Math.abs(
-                                    e.currentTarget.currentTime - last.current,
-                                ) >= 5
-                            )
-                                void save(e.currentTarget.currentTime);
-                        }}
-                        onPause={(e) => void save(e.currentTarget.currentTime)}
+            <div className="course-page-heading">
+                <Link href="/formation">{t('Ma formation')}</Link>
+                <span>{t('Capsule vidéo')}</span>
+            </div>
+            <div className="course-layout">
+                {modules.length > 0 && (
+                    <CourseOutline
+                        modules={modules}
+                        current={'video-' + lesson.id}
+                        moduleId={lesson.moduleId}
                     />
-                    <p role="status">{status}</p>
-                </>
-            )}
-            <section className="leading-7 whitespace-pre-wrap">
-                {lesson.transcript}
-            </section>
+                )}
+                <article className="course-content">
+                    <header>
+                        <p className="course-eyebrow">
+                            <Play size={15} aria-hidden />
+                            {lesson.module}
+                        </p>
+                        <h1>{lesson.title}</h1>
+                        <p>{lesson.objective}</p>
+                    </header>
+                    {lesson.hasVideo && (
+                        <>
+                            <video
+                                ref={video}
+                                controls
+                                playsInline
+                                preload="metadata"
+                                className="course-video"
+                                src={'/formation/' + lesson.id + '/video'}
+                                onLoadedMetadata={(event) => {
+                                    event.currentTarget.currentTime = Math.min(
+                                        seconds,
+                                        event.currentTarget.duration || seconds,
+                                    );
+                                }}
+                                onTimeUpdate={(event) => {
+                                    if (
+                                        Math.abs(
+                                            event.currentTarget.currentTime -
+                                                last.current,
+                                        ) >= 5
+                                    )
+                                        void save(
+                                            event.currentTarget.currentTime,
+                                        );
+                                }}
+                                onPause={(event) =>
+                                    void save(event.currentTarget.currentTime)
+                                }
+                                onEnded={(event) =>
+                                    void save(
+                                        event.currentTarget.currentTime,
+                                        true,
+                                    )
+                                }
+                            />
+                            <div className="course-reading-actions">
+                                <button
+                                    type="button"
+                                    className="course-finish"
+                                    disabled={completed || finishing}
+                                    onClick={() =>
+                                        void save(
+                                            video.current?.currentTime ??
+                                                seconds,
+                                            true,
+                                        )
+                                    }
+                                >
+                                    {completed ? (
+                                        <Check size={17} aria-hidden />
+                                    ) : (
+                                        <Play size={17} aria-hidden />
+                                    )}
+                                    {completed
+                                        ? t('Capsule terminée')
+                                        : finishing
+                                          ? t('Enregistrement…')
+                                          : t('Marquer comme terminé')}
+                                </button>
+                                {next && (
+                                    <Link
+                                        className="course-next-link"
+                                        href={next.href}
+                                    >
+                                        {t('Continuer')}
+                                        <ArrowRight size={17} aria-hidden />
+                                    </Link>
+                                )}
+                            </div>
+                            <p className="course-save-status" role="status">
+                                {status}
+                            </p>
+                        </>
+                    )}
+                    {lesson.readings?.length > 0 && (
+                        <section className="course-related">
+                            <h2>{t('Pour approfondir')}</h2>
+                            <p>
+                                {t(
+                                    'Les lectures associées à cette capsule restent à votre disposition.',
+                                )}
+                            </p>
+                            {lesson.readings.map((reading) => (
+                                <Link
+                                    key={reading.id}
+                                    href={'/formation/lectures/' + reading.id}
+                                >
+                                    <BookOpen size={19} aria-hidden />
+                                    <span>
+                                        {reading.title}
+                                        <small>{t('Lecture · PDF')}</small>
+                                    </span>
+                                    <ArrowRight size={17} aria-hidden />
+                                </Link>
+                            ))}
+                        </section>
+                    )}
+                    <details className="course-transcript">
+                        <summary>
+                            {lesson.transcriptLabel || t('Transcription')}
+                        </summary>
+                        <div>{lesson.transcript}</div>
+                    </details>
+                </article>
+            </div>
         </main>
     );
 }
+Lecon.layout = {
+    breadcrumbs: [{ title: t('Ma formation'), href: '/formation' }],
+};

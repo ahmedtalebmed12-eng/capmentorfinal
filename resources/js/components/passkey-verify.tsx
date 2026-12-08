@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/react';
 import { usePasskeyVerify } from '@laravel/passkeys/react';
@@ -51,8 +52,8 @@ export default function PasskeyVerify({
                 >
                     {isLoading ? <Spinner /> : <KeyRound className="h-4 w-4" />}
                     {isLoading
-                        ? (loadingLabel ?? 'Connexion en cours…')
-                        : (label ?? 'Utiliser une clé d’accès')}
+                        ? (loadingLabel ?? t('Connexion en cours…'))
+                        : (label ?? t('Utiliser une clé d’accès'))}
                 </Button>
                 {error && (
                     <InputError message={error} className="text-center" />
@@ -65,7 +66,7 @@ export default function PasskeyVerify({
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
                     <span className="bg-background px-2 text-muted-foreground">
-                        {separator ?? 'Ou continuer avec une adresse e-mail'}
+                        {separator ?? t('Ou continuer avec une adresse e-mail')}
                     </span>
                 </div>
             </div>
